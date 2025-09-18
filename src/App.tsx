@@ -1,70 +1,42 @@
 import React from 'react'
-import { ThemeProvider, useTheme } from './contexts/ThemeContext'
-import { Sun, Moon, MapPin, BarChart3, Cloud, FlaskConical, CheckSquare } from 'lucide-react'
-import InteractiveMap from './components/vineyard/InteractiveMap'
-import AnalyticsPanelNew from './components/vineyard/AnalyticsPanelNew'
-import WeatherWidget from './components/vineyard/WeatherWidget'
-import QualityControlPanel from './components/vineyard/QualityControlPanel'
-import ActivityModule from './components/vineyard/ActivityModule'
-
-function ThemeToggle() {
-  const { theme, toggleTheme } = useTheme()
-  
-  return (
-    <button
-      onClick={toggleTheme}
-      className="fixed top-4 right-4 p-3 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-colors z-50"
-    >
-      {theme === 'dark' ? (
-        <Sun className="w-5 h-5 text-yellow-400" />
-      ) : (
-        <Moon className="w-5 h-5 text-slate-600" />
-      )}
-    </button>
-  )
-}
-
-function DashboardContent() {
-  const { theme } = useTheme()
-  
-  return (
-    <div className={`min-h-screen p-8 transition-colors ${
-      theme === 'dark' 
-        ? 'bg-slate-900 text-white' 
-        : 'bg-gray-50 text-gray-900'
-    }`}>
-      <ThemeToggle />
-      
-      <div className="max-w-7xl mx-auto">
-        <h1 className={`text-4xl font-bold text-center mb-8 ${
-          theme === 'dark' ? 'text-green-400' : 'text-green-600'
-        }`}>
-          🍇 Винарска Управленска Платформа
-        </h1>
-        
-        {/* Main Modules Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          <InteractiveMap className="lg:col-span-2" />
-          <WeatherWidget className="lg:col-span-1" />
-        </div>
-        
-        {/* Secondary Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          <AnalyticsPanelNew className="lg:col-span-1" />
-          <QualityControlPanel className="lg:col-span-1" />
-        </div>
-        
-        {/* Activities Module - Full Width */}
-        <ActivityModule className="mb-8" />
-      </div>
-    </div>
-  )
-}
+import { ThemeProvider } from './contexts/ThemeContext'
+import { ToastProvider } from './contexts/ToastContext'
+import { Routes, Route } from 'react-router-dom'
+import MainLayout from './layouts/MainLayout'
+import Dashboard from './pages/Dashboard'
+import Vineyards from './pages/Vineyards'
+import Quality from './pages/Quality'
+import Activities from './pages/Activities'
+import Warehouses from './pages/Warehouses'
+import Production from './pages/Production'
+import Sales from './pages/Sales'
+import Admin from './pages/Admin'
+import Reports from './pages/Reports'
+import Equipment from './pages/Equipment'
+import ParcelDetail from './pages/ParcelDetail'
+import BatchTracking from './pages/BatchTracking'
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <DashboardContent />
-    </ThemeProvider>
+    <ToastProvider>
+      <ThemeProvider>
+        <Routes>
+          <Route element={<MainLayout />}> 
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/vineyards" element={<Vineyards />} />
+          <Route path="/vineyards/:id" element={<ParcelDetail />} />
+          <Route path="/quality" element={<Quality />} />
+          <Route path="/activities" element={<Activities />} />
+          <Route path="/warehouses" element={<Warehouses />} />
+          <Route path="/production" element={<Production />} />
+          <Route path="/sales" element={<Sales />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/equipment" element={<Equipment />} />
+          <Route path="/batch-tracking" element={<BatchTracking />} />
+          </Route>
+        </Routes>
+      </ThemeProvider>
+    </ToastProvider>
   )
 }

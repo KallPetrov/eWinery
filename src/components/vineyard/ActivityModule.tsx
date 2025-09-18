@@ -1,9 +1,28 @@
-import React, { useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useTheme } from '../../contexts/ThemeContext'
+import { useToast } from '../../contexts/ToastContext'
 import { CheckSquare, Plus, Calendar, Clock, User, MapPin, Filter, Search, MoreVertical } from 'lucide-react'
+import { useLocation } from 'react-router-dom'
 
-// Mock data за активности
-const activities = [
+// Тип за активност
+type Activity = {
+  id: number
+  title: string
+  description: string
+  status: 'completed' | 'in-progress' | 'pending' | 'scheduled' | 'overdue'
+  priority: 'high' | 'medium' | 'low'
+  assignee: string
+  parcel: string
+  dueDate: string
+  completedDate: string | null
+  category: 'maintenance' | 'treatment' | 'analysis' | 'fertilization' | 'harvest' | string
+  estimatedHours: number
+  actualHours: number
+  notes?: string
+}
+
+// Mock data за активности (начални стойности)
+const initialActivities: Activity[] = [
   {
     id: 1,
     title: 'Подрязване на лозята',
@@ -66,7 +85,7 @@ const activities = [
   },
   {
     id: 5,
-    title: 'Подготовка за берене',
+    title: 'Подготовка за бране',
     description: 'Подготовка на оборудване и планиране на екипи',
     status: 'scheduled',
     priority: 'high',
@@ -87,7 +106,7 @@ const categories = [
   { id: 'treatment', label: 'Третиране', color: 'green' },
   { id: 'analysis', label: 'Анализи', color: 'purple' },
   { id: 'fertilization', label: 'Торене', color: 'yellow' },
-  { id: 'harvest', label: 'Берене', color: 'orange' }
+  { id: 'harvest', label: 'Бране', color: 'orange' }
 ]
 
 const team = [
@@ -102,22 +121,94 @@ interface ActivityModuleProps {
 }
 
 export default function ActivityModule({ className = '' }: ActivityModuleProps) {
-  // Safely use theme with fallback
-  let theme = 'dark'
-  try {
-    const themeContext = useTheme()
-    theme = themeContext.theme
-  } catch (error) {
-    // Fallback to dark theme if no ThemeProvider
-    theme = 'dark'
-  }
-
   const { theme } = useTheme()
+  const { show } = useToast()
   const [activeTab, setActiveTab] = useState<'tasks' | 'calendar' | 'team' | 'reports'>('tasks')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedStatus, setSelectedStatus] = useState('all')
   const [searchTerm, setSearchTerm] = useState('')
+  const location = useLocation()
   const [showAddTask, setShowAddTask] = useState(false)
+  const [activityList, setActivityList] = useState<Activity[]>(initialActivities)
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [formData, setFormData] = useState<Omit<Activity, 'id'>>({
+    title: '',
+    description: '',
+    status: 'pending',
+    priority: 'medium',
+    assignee: '',
+    parcel: '',
+    dueDate: new Date().toISOString().slice(0,10),
+    completedDate: null,
+    category: 'maintenance',
+    estimatedHours: 1,
+    actualHours: 0,
+    notes: ''
+  })
+
+  const resetForm = () => {
+    setEditingId(null)
+    setFormData({
+      title: '', description: '', status: 'pending', priority: 'medium', assignee: '', parcel: '',
+      dueDate: new Date().toISOString().slice(0,10), completedDate: null, category: 'maintenance',
+      estimatedHours: 1, actualHours: 0, notes: ''
+    })
+  }
+
+  const openAddModal = () => {
+    resetForm()
+    setShowAddTask(true)
+  }
+
+  const openEditModal = (a: Activity) => {
+    setEditingId(a.id)
+    const { id, ...rest } = a
+    setFormData(rest)
+    setShowAddTask(true)
+  }
+
+  const handleDelete = (id: number) => {
+    setActivityList(prev => prev.filter(a => a.id !== id))
+    show({ type: 'success', message: 'Задачата е изтрита успешно.' })
+  }
+
+  const handleToggleComplete = (id: number) => {
+    setActivityList(prev => prev.map(a => a.id === id
+      ? {
+          ...a,
+          status: a.status === 'completed' ? 'pending' : 'completed',
+          completedDate: a.status === 'completed' ? null : new Date().toISOString().slice(0,10)
+        }
+      : a
+    ))
+    const task = activityList.find(a => a.id === id)
+    if (task) {
+      const completed = task.status !== 'completed'
+      show({ type: 'success', message: completed ? 'Задачата е маркирана като завършена.' : 'Задачата е върната в чакащи.' })
+    }
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!formData.title.trim()) {
+      show({ type: 'error', message: 'Заглавието е задължително.' })
+      return
+    }
+    if (formData.estimatedHours < 0 || formData.actualHours < 0) {
+      show({ type: 'error', message: 'Часовете не могат да са отрицателни.' })
+      return
+    }
+    if (editingId === null) {
+      const newId = Math.max(0, ...activityList.map(a => a.id)) + 1
+      setActivityList(prev => [{ id: newId, ...formData }, ...prev])
+      show({ type: 'success', message: 'Задачата е добавена успешно.' })
+    } else {
+      setActivityList(prev => prev.map(a => a.id === editingId ? { id: editingId, ...formData } as Activity : a))
+      show({ type: 'success', message: 'Задачата е обновена успешно.' })
+    }
+    setShowAddTask(false)
+    resetForm()
+  }
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -161,24 +252,84 @@ export default function ActivityModule({ className = '' }: ActivityModuleProps) 
     }
   }
 
-  const filteredActivities = activities.filter(activity => {
+  const getStatusChipClass = (status: Activity['status']) => {
+    // background + text by status for calendar chips
+    switch (status) {
+      case 'completed':
+        return theme === 'dark' ? 'bg-green-700 text-white' : 'bg-green-100 text-green-800'
+      case 'in-progress':
+        return theme === 'dark' ? 'bg-yellow-700 text-white' : 'bg-yellow-100 text-yellow-800'
+      case 'pending':
+        return theme === 'dark' ? 'bg-blue-700 text-white' : 'bg-blue-100 text-blue-800'
+      case 'scheduled':
+        return theme === 'dark' ? 'bg-purple-700 text-white' : 'bg-purple-100 text-purple-800'
+      case 'overdue':
+        return theme === 'dark' ? 'bg-red-700 text-white' : 'bg-red-100 text-red-800'
+      default:
+        return theme === 'dark' ? 'bg-slate-700 text-slate-100' : 'bg-gray-100 text-gray-800'
+    }
+  }
+
+  const filteredActivities = activityList.filter(activity => {
     const matchesCategory = selectedCategory === 'all' || activity.category === selectedCategory
     const matchesStatus = selectedStatus === 'all' || activity.status === selectedStatus
     const matchesSearch = activity.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          activity.description.toLowerCase().includes(searchTerm.toLowerCase())
-    return matchesCategory && matchesStatus && matchesSearch
+    const urlParams = new URLSearchParams(location.search)
+    const parcelQ = urlParams.get('parcel')?.toLowerCase()
+    const matchesParcel = !parcelQ || activity.parcel.toLowerCase().includes(parcelQ)
+    return matchesCategory && matchesStatus && matchesSearch && matchesParcel
   })
 
   const getActivityStats = () => {
-    const completed = activities.filter(a => a.status === 'completed').length
-    const inProgress = activities.filter(a => a.status === 'in-progress').length
-    const pending = activities.filter(a => a.status === 'pending').length
-    const scheduled = activities.filter(a => a.status === 'scheduled').length
+    const completed = activityList.filter(a => a.status === 'completed').length
+    const inProgress = activityList.filter(a => a.status === 'in-progress').length
+    const pending = activityList.filter(a => a.status === 'pending').length
+    const scheduled = activityList.filter(a => a.status === 'scheduled').length
     
-    return { completed, inProgress, pending, scheduled, total: activities.length }
+    return { completed, inProgress, pending, scheduled, total: activityList.length }
   }
 
   const stats = getActivityStats()
+
+  // Calendar state/helpers
+  const [calendarDate, setCalendarDate] = useState<Date>(new Date())
+  const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1)
+  const endOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth() + 1, 0)
+  const startOfWeek = (d: Date) => {
+    const n = new Date(d)
+    const day = (n.getDay() + 6) % 7 // Monday=0
+    n.setDate(n.getDate() - day)
+    n.setHours(0,0,0,0)
+    return n
+  }
+  const addDays = (d: Date, days: number) => {
+    const n = new Date(d)
+    n.setDate(n.getDate() + days)
+    return n
+  }
+  const monthStart = startOfMonth(calendarDate)
+  const monthEnd = endOfMonth(calendarDate)
+  const gridStart = startOfWeek(monthStart)
+  const days: Date[] = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i))
+
+  // Day modal state
+  const [dayModalOpen, setDayModalOpen] = useState(false)
+  const [dayModalDate, setDayModalDate] = useState<string>('')
+  const dayActivities = useMemo(() => activityList.filter(a => a.dueDate === dayModalDate), [activityList, dayModalDate])
+  const [quickTitle, setQuickTitle] = useState('')
+  const [quickAssignee, setQuickAssignee] = useState('')
+  const [quickCategory, setQuickCategory] = useState<Activity['category']>('maintenance')
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const parcelQ = params.get('parcel')
+    if (parcelQ) {
+      setActiveTab('tasks')
+      // Приложили сме филтъра чрез filteredActivities (по-горе)
+      show({ type: 'info', message: `Филтър по парцел: ${parcelQ}` })
+    }
+  }, [location.search])
 
   return (
     <div className={`${className} ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} rounded-lg border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
@@ -190,7 +341,7 @@ export default function ActivityModule({ className = '' }: ActivityModuleProps) 
             <h3 className="text-lg font-semibold">Активности и задачи</h3>
           </div>
           <button
-            onClick={() => setShowAddTask(true)}
+            onClick={openAddModal}
             className={`px-4 py-2 rounded-lg flex items-center space-x-2 text-sm transition-colors ${
               theme === 'dark' ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-orange-500 hover:bg-orange-600 text-white'
             }`}
@@ -367,6 +518,20 @@ export default function ActivityModule({ className = '' }: ActivityModuleProps) 
                       </div>
                     )}
                   </div>
+                  <div className="ml-4 flex flex-col gap-2">
+                    <button
+                      onClick={() => openEditModal(activity)}
+                      className={`${theme === 'dark' ? 'bg-slate-600 hover:bg-slate-500' : 'bg-white hover:bg-gray-100'} border ${theme === 'dark' ? 'border-slate-500' : 'border-gray-300'} text-xs px-2 py-1 rounded`}
+                    >Редакция</button>
+                    <button
+                      onClick={() => handleToggleComplete(activity.id)}
+                      className={`${theme === 'dark' ? 'bg-green-700 hover:bg-green-600' : 'bg-green-500 hover:bg-green-600'} text-white text-xs px-2 py-1 rounded`}
+                    >{activity.status === 'completed' ? 'Отмени' : 'Завърши'}</button>
+                    <button
+                      onClick={() => handleDelete(activity.id)}
+                      className={`${theme === 'dark' ? 'bg-red-700 hover:bg-red-600' : 'bg-red-500 hover:bg-red-600'} text-white text-xs px-2 py-1 rounded`}
+                    >Изтрий</button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -375,10 +540,54 @@ export default function ActivityModule({ className = '' }: ActivityModuleProps) 
 
         {activeTab === 'calendar' && (
           <div className="space-y-4">
-            <div className="text-center py-8">
-              <Calendar className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Календарен изглед</h3>
-              <p className="text-gray-500">Тук ще се показва календар с всички планирани активности</p>
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => setCalendarDate(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))}
+                className={`${theme==='dark'?'bg-slate-700 hover:bg-slate-600':'bg-gray-100 hover:bg-gray-200'} px-3 py-2 rounded text-sm`}
+              >Назад</button>
+              <div className="text-lg font-semibold">
+                {calendarDate.toLocaleDateString('bg-BG', { month: 'long', year: 'numeric' })}
+              </div>
+              <button
+                onClick={() => setCalendarDate(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))}
+                className={`${theme==='dark'?'bg-slate-700 hover:bg-slate-600':'bg-gray-100 hover:bg-gray-200'} px-3 py-2 rounded text-sm`}
+              >Напред</button>
+            </div>
+            <div className={`grid grid-cols-7 text-xs font-medium ${theme==='dark'?'text-slate-300':'text-gray-600'}`}>
+              {['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(d => (
+                <div key={d} className="p-2">{d}</div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7 gap-2">
+              {days.map((d) => {
+                const isCurrentMonth = d.getMonth() === calendarDate.getMonth()
+                const dateKey = d.toISOString().slice(0,10)
+                const dayActivities = activityList.filter(a => a.dueDate === dateKey)
+                return (
+                  <div key={dateKey} className={`${theme==='dark'?'border-slate-700':'border-gray-200'} ${isCurrentMonth? '':'opacity-50'} border rounded p-2 min-h-[90px]`}>
+                    <div className="flex items-center justify-between mb-1 text-xs">
+                      <span className={`${theme==='dark'?'text-slate-300':'text-gray-700'}`}>{d.getDate()}</span>
+                      {dayActivities.length>0 && (
+                        <span className={`${theme==='dark'?'bg-orange-600 text-white':'bg-orange-500 text-white'} text-[10px] px-1.5 py-0.5 rounded`}>{dayActivities.length}</span>
+                      )}
+                    </div>
+                    <div className="space-y-1 cursor-pointer" onClick={() => { setDayModalDate(dateKey); setDayModalOpen(true) }}>
+                      {dayActivities.slice(0,3).map(a => (
+                        <div
+                          key={a.id}
+                          title={`${a.title}${a.description ? ' — ' + a.description : ''}`}
+                          className={`${getStatusChipClass(a.status)} rounded px-1 py-0.5 text-[11px] truncate`}
+                        >
+                          {a.title}
+                        </div>
+                      ))}
+                      {dayActivities.length>3 && (
+                        <div className={`${theme==='dark'?'text-slate-400':'text-gray-500'} text-[11px]`}>+{dayActivities.length-3} още</div>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           </div>
         )}
@@ -396,7 +605,7 @@ export default function ActivityModule({ className = '' }: ActivityModuleProps) 
                   <div className="text-right">
                     <div className="text-sm text-gray-500">Активни задачи</div>
                     <div className="text-lg font-semibold">
-                      {activities.filter(a => a.assignee === member.name && a.status !== 'completed').length}
+                      {activityList.filter(a => a.assignee === member.name && a.status !== 'completed').length}
                     </div>
                   </div>
                 </div>
@@ -415,6 +624,154 @@ export default function ActivityModule({ className = '' }: ActivityModuleProps) 
           </div>
         )}
       </div>
+
+      {/* Modal: Add / Edit Task */}
+      {showAddTask && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50" onClick={() => { setShowAddTask(false); resetForm() }} />
+          <div className={`${theme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-gray-900'} relative z-10 w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-lg border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'} p-6`}>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-lg font-semibold">{editingId === null ? 'Нова задача' : 'Редакция на задача'}</h4>
+              <button onClick={() => { setShowAddTask(false); resetForm() }} className={`${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-100'} p-2 rounded`}>✕</button>
+            </div>
+            <form onSubmit={handleSubmit} className="space-y-3">
+              <div>
+                <label className="text-sm block mb-1">Заглавие</label>
+                <input value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} required />
+              </div>
+              <div>
+                <label className="text-sm block mb-1">Описание</label>
+                <textarea value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} rows={3} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-sm block mb-1">Категория</label>
+                  <select value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value as Activity['category'] })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`}>
+                    {categories.map(c => (<option key={c.id} value={c.id}>{c.label}</option>))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-sm block mb-1">Статус</label>
+                  <select value={formData.status} onChange={e => setFormData({ ...formData, status: e.target.value as Activity['status'] })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`}>
+                    <option value="pending">Чакащо</option>
+                    <option value="in-progress">В процес</option>
+                    <option value="scheduled">Планирано</option>
+                    <option value="completed">Завършено</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-sm block mb-1">Приоритет</label>
+                  <select value={formData.priority} onChange={e => setFormData({ ...formData, priority: e.target.value as Activity['priority'] })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`}>
+                    <option value="high">Висок</option>
+                    <option value="medium">Среден</option>
+                    <option value="low">Нисък</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-sm block mb-1">Срок</label>
+                  <input type="date" value={formData.dueDate} onChange={e => setFormData({ ...formData, dueDate: e.target.value })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-sm block mb-1">Отговорник</label>
+                  <input value={formData.assignee} onChange={e => setFormData({ ...formData, assignee: e.target.value })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} />
+                </div>
+                <div>
+                  <label className="text-sm block mb-1">Парцел</label>
+                  <input value={formData.parcel} onChange={e => setFormData({ ...formData, parcel: e.target.value })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-sm block mb-1">Планирани часове</label>
+                  <input type="number" min={0} step={0.5} value={formData.estimatedHours} onChange={e => setFormData({ ...formData, estimatedHours: Number(e.target.value) })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} />
+                </div>
+                <div>
+                  <label className="text-sm block mb-1">Реални часове</label>
+                  <input type="number" min={0} step={0.5} value={formData.actualHours} onChange={e => setFormData({ ...formData, actualHours: Number(e.target.value) })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} />
+                </div>
+              </div>
+              <div>
+                <label className="text-sm block mb-1">Бележки</label>
+                <textarea value={formData.notes} onChange={e => setFormData({ ...formData, notes: e.target.value })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} rows={2} />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => { setShowAddTask(false); resetForm() }} className={`${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600' : 'bg-gray-100 hover:bg-gray-200'} px-4 py-2 rounded`}>
+                  Отказ
+                </button>
+                <button type="submit" className={`${theme === 'dark' ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-orange-500 hover:bg-orange-600 text-white'} px-4 py-2 rounded`}>
+                  {editingId === null ? 'Добави' : 'Запази'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Tasks for selected day */}
+      {dayModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setDayModalOpen(false)} />
+          <div className={`${theme==='dark'?'bg-slate-800 text-white':'bg-white text-gray-900'} relative z-10 w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-lg border ${theme==='dark'?'border-slate-700':'border-gray-200'} p-6`}>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-lg font-semibold">Задачи за {new Date(dayModalDate).toLocaleDateString('bg-BG')}</h4>
+              <button onClick={() => setDayModalOpen(false)} className={`${theme==='dark'?'hover:bg-slate-700':'hover:bg-gray-100'} p-2 rounded`}>✕</button>
+            </div>
+            <div className="space-y-2 mb-3">
+              {dayActivities.length === 0 && <div className={`${theme==='dark'?'text-slate-300':'text-gray-600'} text-sm`}>Няма задачи за тази дата.</div>}
+              {dayActivities.map(a => (
+                <div key={a.id} className={`${theme==='dark'?'bg-slate-700':'bg-gray-100'} rounded p-2 text-sm flex items-center justify-between`}>
+                  <div>{a.title}</div>
+                  <div className="flex gap-2">
+                    <button onClick={() => { openEditModal(a); setDayModalOpen(false) }} className={`${theme==='dark'?'bg-slate-600 hover:bg-slate-500':'bg-white hover:bg-gray-200'} border ${theme==='dark'?'border-slate-500':'border-gray-300'} text-xs px-2 py-1 rounded`}>Редакция</button>
+                    <button onClick={() => { handleToggleComplete(a.id); setDayModalOpen(false) }} className={`${theme==='dark'?'bg-green-700 hover:bg-green-600':'bg-green-500 hover:bg-green-600'} text-white text-xs px-2 py-1 rounded`}>{a.status==='completed'?'Отмени':'Завърши'}</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 border-t pt-3">
+              <div className="text-sm font-medium mb-2">Бързо добавяне</div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                <input value={quickTitle} onChange={e=>setQuickTitle(e.target.value)} placeholder="Заглавие" className={`${theme==='dark'?'bg-slate-700 border-slate-600':'bg-white border-gray-300'} px-2 py-2 rounded border text-sm`} />
+                <input value={quickAssignee} onChange={e=>setQuickAssignee(e.target.value)} placeholder="Отговорник" className={`${theme==='dark'?'bg-slate-700 border-slate-600':'bg-white border-gray-300'} px-2 py-2 rounded border text-sm`} />
+                <select value={quickCategory} onChange={e=>setQuickCategory(e.target.value as Activity['category'])} className={`${theme==='dark'?'bg-slate-700 border-slate-600':'bg-white border-gray-300'} px-2 py-2 rounded border text-sm`}>
+                  {categories.filter(c=>c.id!=='all').map(c=> (
+                    <option key={c.id} value={c.id}>{c.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button onClick={() => { setQuickTitle(''); setQuickAssignee(''); setQuickCategory('maintenance') }} className={`${theme==='dark'?'bg-slate-700 hover:bg-slate-600':'bg-gray-100 hover:bg-gray-200'} px-3 py-2 rounded text-sm`}>Изчисти</button>
+                <button onClick={() => {
+                  if (!quickTitle.trim()) { show({ type: 'error', message: 'Моля, въведете заглавие.' }); return }
+                  const newId = Math.max(0, ...activityList.map(a => a.id)) + 1
+                  const newTask: Activity = {
+                    id: newId,
+                    title: quickTitle,
+                    description: '',
+                    status: 'pending',
+                    priority: 'medium',
+                    assignee: quickAssignee,
+                    parcel: '',
+                    dueDate: dayModalDate,
+                    completedDate: null,
+                    category: quickCategory,
+                    estimatedHours: 1,
+                    actualHours: 0,
+                    notes: ''
+                  }
+                  setActivityList(prev => [newTask, ...prev])
+                  show({ type: 'success', message: 'Задачата е добавена успешно.' })
+                  setQuickTitle(''); setQuickAssignee(''); setQuickCategory('maintenance')
+                }} className={`${theme==='dark'?'bg-orange-600 hover:bg-orange-700 text-white':'bg-orange-500 hover:bg-orange-600 text-white'} px-3 py-2 rounded text-sm`}>Добави</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
