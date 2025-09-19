@@ -289,7 +289,7 @@ export default function Production() {
             </div>
           </div>
         </div>
-
+      </div>
       <div className="p-4 overflow-x-auto">
         <div className="flex flex-col sm:flex-row justify-between gap-4 mb-3">
           <div className="flex items-center gap-2 text-sm">

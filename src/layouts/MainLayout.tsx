@@ -31,14 +31,8 @@ export default function MainLayout() {
             <NavLink to="/activities" className={({ isActive }) => `${linkBase} ${isActive ? activeClass : inactiveClass}`}>
               Активности
             </NavLink>
-            <NavLink to="/warehouses" className={({ isActive }) => `${linkBase} ${isActive ? activeClass : inactiveClass}`}>
-              Складове
-            </NavLink>
             <NavLink to="/production" className={({ isActive }) => `${linkBase} ${isActive ? activeClass : inactiveClass}`}>
               Производство
-            </NavLink>
-            <NavLink to="/batch-tracking" className={({ isActive }) => `${linkBase} ${isActive ? activeClass : inactiveClass}`}>
-              Проследяване на партиди
             </NavLink>
             <NavLink to="/equipment" className={({ isActive }) => `${linkBase} ${isActive ? activeClass : inactiveClass}`}>
               Оборудване
