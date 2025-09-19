@@ -66,7 +66,7 @@ export default function Production() {
         const hasEnough = item && item.qty >= qty;
         message += `- ${material}: ${qty}${ProductionInventoryService.getUnitForMaterial(material)} ${hasEnough ? '✅' : '❌'}\n`;
       });
-      show({ type: 'info', message, duration: 5000 });
+      show({ type: 'info', message, durationMs: 5000 });
     }
     
     setShowModal(true);

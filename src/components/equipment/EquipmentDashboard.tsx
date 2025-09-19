@@ -104,8 +104,8 @@ export default function EquipmentDashboard({ assets, tickets, theme, onEventClic
                   fill="#8884d8"
                   dataKey="value"
                   nameKey="name"
-                  label={(props) => {
-                    const { name, percent } = props as { name: string; percent: number };
+                  label={(props: any) => {
+                    const { name, percent } = props;
                     return `${name}: ${(percent * 100).toFixed(0)}%`;
                   }}
                 >

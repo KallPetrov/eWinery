@@ -27,7 +27,7 @@ const initialMovements: Movement[] = [
   { id: 5, date: '2025-09-17', type: 'out', itemId: 4, itemName: 'Коркове', quantity: 1000, reference: 'Производство #001', notes: 'Използвани в производство' },
 ];
 
-export default function Warehouses() {
+export default function Inventory() {
   const { theme } = useTheme();
   const { show } = useToast();
   
@@ -344,48 +344,39 @@ export default function Warehouses() {
         <div className="flex items-center justify-between">
           <h1 className="text-lg font-semibold">Управление на складове</h1>
           <div className="flex items-center gap-2">
-            <div className="flex-1 flex items-center gap-2">
-              <div className="relative flex-1 max-w-md">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Search className="h-4 w-4 text-gray-400" />
-                </div>
-                </div>
-                <input
-                  type="text"
-                  placeholder="Търсене по SKU, име или локация"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className={`block w-full rounded-md border ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300'} pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500`}
-                />
+            <div className="relative flex-1 max-w-md">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Search className="h-4 w-4 text-gray-400" />
               </div>
-              
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={openAdd}
-                  className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                >
-                  <Plus className="h-4 w-4 mr-1" />
-                  Добави артикул
-                </button>
-                
-                <div className="relative flex items-center gap-2">
-                  <ExportButton 
-                    data={items} 
-                    fileName="inventory_export" 
-                    buttonText="Експорт инвентар"
-                    disabled={items.length === 0}
-                    className="bg-green-600 hover:bg-green-700"
-                  />
-                  <ExportButton 
-                    data={movements} 
-                    fileName="movements_export" 
-                    buttonText="Експорт движения"
-                    disabled={movements.length === 0}
-                    className="bg-blue-600 hover:bg-blue-700"
-                  />
-                </div>
-              </div>
+              <input
+                type="text"
+                placeholder="Търсене по SKU, име или локация"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className={`block w-full rounded-md border ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300'} pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500`}
+              />
             </div>
+            <button
+              onClick={openAdd}
+              className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
+              <Plus className="h-4 w-4 mr-1" />
+              Добави артикул
+            </button>
+            <ExportButton
+              data={items}
+              fileName="inventory_export"
+              buttonText="Експорт инвентар"
+              disabled={items.length === 0}
+              className="bg-green-600 hover:bg-green-700"
+            />
+            <ExportButton
+              data={movements}
+              fileName="movements_export"
+              buttonText="Експорт движения"
+              disabled={movements.length === 0}
+              className="bg-blue-600 hover:bg-blue-700"
+            />
           </div>
         </div>
       </div>
@@ -492,9 +483,8 @@ export default function Warehouses() {
             </form>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
-export default Warehouses;
