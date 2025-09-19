@@ -1,6 +1,6 @@
-import { show } from '../contexts/ToastContext';
+import { toastService } from './toastService';
 
-type Batch = {
+export type Batch = {
   id: number;
   code: string;
   product: string;
@@ -40,7 +40,7 @@ class ProductionInventoryService {
     for (const [material, requiredQty] of Object.entries(requiredMaterials)) {
       const item = inventory.find(i => i.name.toLowerCase().includes(material.toLowerCase()));
       if (!item || item.qty < requiredQty) {
-        show({
+        toastService.show({
           type: 'error',
           message: `Недостатъчни наличности: ${material} (изисква се: ${requiredQty}${this.getUnitForMaterial(material)}, налично: ${item?.qty || 0}${item?.unit || ''})`
         });
@@ -91,7 +91,7 @@ class ProductionInventoryService {
     return updatedInventory;
   }
 
-  private static getUnitForMaterial(material: string): string {
+  static getUnitForMaterial(material: string): string {
     const units: Record<string, string> = {
       'grapes': 'kg',
       'sugar': 'kg',

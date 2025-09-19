@@ -146,9 +146,8 @@ const InventoryReports: React.FC = () => {
           </div>
           
           <DateRangePicker
-            onUpdate={(range) => setDateRange(range.range)}
-            initialDateFrom={dateRange?.from}
-            initialDateTo={dateRange?.to}
+            date={dateRange}
+            onUpdate={setDateRange}
             align="end"
             locale="bg"
             showCompare={false}
@@ -331,7 +330,7 @@ const InventoryReports: React.FC = () => {
                         fill="#8884d8"
                         dataKey="value"
                         nameKey="name"
-                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        label={({ name, percent }: any) => `${name} ${(percent * 100).toFixed(0)}%`}
                       >
                         {inventoryByType.map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -476,7 +475,7 @@ const InventoryReports: React.FC = () => {
                         fill="#8884d8"
                         dataKey="value"
                         nameKey="name"
-                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        label={({ name, percent }: any) => `${name} ${(percent * 100).toFixed(0)}%`}
                       >
                         {inventoryByType.map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -526,7 +525,7 @@ const InventoryReports: React.FC = () => {
                           </td>
                           <td className="text-right p-2">{category.count}</td>
                           <td className="text-right p-2">
-                            {((category.count / filteredItems.length) * 100).toFixed(1)}%
+                            {filteredItems.length > 0 ? ((category.count / filteredItems.length) * 100).toFixed(1) : 0}%
                           </td>
                         </tr>
                       ))}

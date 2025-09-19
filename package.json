@@ -47,7 +47,7 @@
     "@supabase/supabase-js": "^2.45.6",
     "@types/file-saver": "^2.0.7",
     "@types/leaflet": "^1.9.20",
-    "@types/recharts": "^2.0.1",
+    "@types/uuid": "^10.0.0",
     "@types/xlsx": "^0.0.36",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
@@ -71,6 +71,7 @@
     "recharts": "^3.2.1",
     "tailwind-merge": "^2.3.0",
     "tailwindcss-animate": "^1.0.7",
+    "uuid": "^13.0.0",
     "vaul": "^0.9.1",
     "xlsx": "^0.18.5",
     "zod": "^3.23.8"

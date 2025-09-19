@@ -49,7 +49,6 @@ const Map3D: React.FC<Map3DProps> = ({
       zoom: initialView.zoom,
       pitch: initialView.pitch || 45,
       bearing: initialView.bearing || 0,
-      antialias: true,
     });
 
     // Add terrain source
@@ -69,12 +68,12 @@ const Map3D: React.FC<Map3DProps> = ({
       // Add sky layer for better 3D effect
       map.current.addLayer({
         id: 'sky',
-        type: 'sky',
+        type: 'sky' as any,
         paint: {
           'sky-type': 'atmosphere',
           'sky-atmosphere-sun': [0.0, 0.0],
           'sky-atmosphere-sun-intensity': 15,
-        },
+        } as any,
       });
 
       // Add parcels as 3D extrusions
@@ -121,7 +120,7 @@ const Map3D: React.FC<Map3DProps> = ({
               'fill-extrusion-base': 0,
               'fill-extrusion-opacity': 0.6,
               'fill-extrusion-height-transition': { duration: 1000, delay: 0 },
-            },
+            } as any,
           });
         }
 

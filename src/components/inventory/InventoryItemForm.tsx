@@ -7,6 +7,7 @@ import { format } from 'date-fns';
 import { bg } from 'date-fns/locale';
 import { CalendarIcon, Loader2, Save, X, AlertCircle, Plus, Minus } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -172,7 +173,7 @@ const InventoryItemForm: React.FC<InventoryItemFormProps> = ({ isEditing = false
         location: data.location || undefined,
         barcode: data.barcode || undefined,
         notes: data.notes || undefined,
-        expiryDate: data.hasExpiryDate && data.expiryDate ? data.expiryDate.toISOString() : undefined,
+        expiryDate: data.hasExpiryDate ? data.expiryDate : undefined,
       };
 
       if (isEditing && id) {
@@ -189,8 +190,7 @@ const InventoryItemForm: React.FC<InventoryItemFormProps> = ({ isEditing = false
       } else {
         // Create new item
         const newItem = await inventoryService.createItem({
-          ...itemData,
-          status: 'active',
+          ...itemData
         });
         
         toast({
@@ -281,7 +281,6 @@ const InventoryItemForm: React.FC<InventoryItemFormProps> = ({ isEditing = false
                       id="name" 
                       placeholder="Например: Каберне Совиньон 2022" 
                       {...register('name')}
-                      error={!!errors.name}
                     />
                     {errors.name && (
                       <p className="text-sm font-medium text-destructive">
@@ -383,7 +382,6 @@ const InventoryItemForm: React.FC<InventoryItemFormProps> = ({ isEditing = false
                           type="number" 
                           min="0"
                           {...register('quantity', { valueAsNumber: true })}
-                          error={!!errors.quantity}
                         />
                       </div>
                       <Button 
@@ -420,7 +418,6 @@ const InventoryItemForm: React.FC<InventoryItemFormProps> = ({ isEditing = false
                           type="number" 
                           min="0"
                           {...register('minQuantity', { valueAsNumber: true })}
-                          error={!!errors.minQuantity}
                         />
                       </div>
                       <Button 
@@ -503,7 +500,6 @@ const InventoryItemForm: React.FC<InventoryItemFormProps> = ({ isEditing = false
                       step="0.01"
                       className="pl-10"
                       {...register('purchasePrice', { valueAsNumber: true })}
-                      error={!!errors.purchasePrice}
                     />
                   </div>
                   {errors.purchasePrice && (
@@ -524,7 +520,6 @@ const InventoryItemForm: React.FC<InventoryItemFormProps> = ({ isEditing = false
                       step="0.01"
                       className="pl-10"
                       {...register('sellingPrice', { valueAsNumber: true })}
-                      error={!!errors.sellingPrice}
                     />
                   </div>
                   {errors.sellingPrice && (

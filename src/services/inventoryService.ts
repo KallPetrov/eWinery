@@ -265,7 +265,7 @@ export const inventoryService = {
       
       await this.createItem({
         name: 'Бургаско червено вино',
-        type: 'wottle',
+        type: 'bottle',
         quantity: 500,
         unit: 'бр.',
         minQuantity: 100,

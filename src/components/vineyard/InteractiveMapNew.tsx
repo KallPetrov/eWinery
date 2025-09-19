@@ -108,7 +108,7 @@ const PARCEL_STYLES: Record<string, { color: string; fillOpacity: number }> = {
 // Data types
 type ParcelStatus = 'Отлично състояние' | 'Добро състояние' | 'Задоволително' | 'Лошо състояние';
 
-interface VineyardParcel {
+export interface VineyardParcel {
   id: number;
   name: string;
   coordinates: L.LatLngExpression[];
@@ -125,7 +125,7 @@ interface VineyardParcel {
 }
 
 // Props for the InteractiveMap component
-interface InteractiveMapProps {
+export interface InteractiveMapProps {
   className?: string;
   selectedParcelId?: number | null;
   onSelectParcel?: (id: number) => void;
@@ -139,6 +139,14 @@ interface InteractiveMapProps {
   initialCenter?: [number, number];
   initialZoom?: number;
 }
+
+const MapEvents = ({ handleMapClick, handleMapRightClick }) => {
+  useMapEvents({
+    click: handleMapClick,
+    contextmenu: handleMapRightClick,
+  });
+  return null;
+};
 
 // Helper component for map controls
 const MapControls: React.FC<{
@@ -155,6 +163,14 @@ const MapControls: React.FC<{
   onToggleMapView: () => void;
   mapView: '2d' | '3d';
   readOnly?: boolean;
+  mapProvider: any;
+  onMapProviderChange: (id: string) => void;
+  toggleMapView: () => void;
+  mapRef: React.RefObject<L.Map>;
+  setWeatherPosition: (pos: [number, number]) => void;
+  setShowWeather: (show: (prev: boolean) => boolean) => void;
+  showWeather: boolean;
+  toggleFullscreen: () => void;
 }> = ({
   isFullscreen,
   isMeasuring,
@@ -168,7 +184,15 @@ const MapControls: React.FC<{
   onResetView,
   onToggleMapView,
   mapView,
-  readOnly = false
+  readOnly = false,
+  mapProvider,
+  onMapProviderChange,
+  toggleMapView,
+  mapRef,
+  setWeatherPosition,
+  setShowWeather,
+  showWeather,
+  toggleFullscreen
 }) => {
   const { theme } = useTheme();
   
@@ -639,7 +663,7 @@ const calculateArea = (coordinates: [number, number][]): string => {
 };
 
 // Initial data for vineyard parcels
-const initialVineyardParcels: VineyardParcel[] = [
+const initialVineyardParcelsData = [
   {
     id: 1,
     name: 'Парцел А1 - Каберне Совиньон',
@@ -648,7 +672,7 @@ const initialVineyardParcels: VineyardParcel[] = [
       [42.1364, 24.7463],
       [42.1374, 24.7453],
       [42.1364, 24.7443]
-    ],
+    ] as [number, number][],
     variety: 'Каберне Совиньон',
     age: 8,
     area: '2.30',
@@ -668,7 +692,7 @@ const initialVineyardParcels: VineyardParcel[] = [
       [42.1394, 24.7483],
       [42.1404, 24.7473],
       [42.1394, 24.7463]
-    ],
+    ] as [number, number][],
     variety: 'Мерло',
     age: 12,
     area: '1.80',
@@ -688,7 +712,7 @@ const initialVineyardParcels: VineyardParcel[] = [
       [42.1354, 24.7493],
       [42.1364, 24.7483],
       [42.1354, 24.7473]
-    ],
+    ] as [number, number][],
     variety: 'Шардоне',
     age: 5,
     area: '3.10',
@@ -699,8 +723,10 @@ const initialVineyardParcels: VineyardParcel[] = [
     notes: 'Много добро качество на гроздето',
     createdAt: '2023-02-10T14:20:00Z',
     updatedAt: '2023-09-28T16:30:00Z'
-  }
-].map(parcel => ({
+  },
+];
+
+const initialVineyardParcels: VineyardParcel[] = initialVineyardParcelsData.map(parcel => ({
   ...parcel,
   area: `${parcel.area} ха`
 }));
@@ -1225,7 +1251,7 @@ export default function InteractiveMap({
             bearing: mapView.bearing,
           }}
           onBack={() => setMapView(prev => ({ ...prev, mode: '2d' }))}
-          onParcelSelect={handleParcelSelect}
+          onParcelSelect={handleParcelClick}
           className={className}
         />
       </React.Suspense>
@@ -1246,12 +1272,11 @@ export default function InteractiveMap({
         style={{ height: '100%', width: '100%' }}
         zoomControl={false}
         ref={mapRef}
-        // Set up map events
-        useMapEvents={{
-          click: handleMapClick,
-          contextmenu: handleMapRightClick,
-        }}
       >
+        <MapEvents
+          handleMapClick={handleMapClick}
+          handleMapRightClick={handleMapRightClick}
+        />
         {/* Parcel Polygons */}
         <LayerGroup>
           {parcels.map(parcel => {
@@ -1303,7 +1328,7 @@ export default function InteractiveMap({
                   });
                 }
               }}
-              onDelete={() => handleParcelDelete(selectedParcel.id)}
+              onDelete={handleDeleteParcel}
               readOnly={readOnly}
             />
           )}
@@ -1328,8 +1353,16 @@ export default function InteractiveMap({
           onCancel={handleCancel}
           onResetView={resetView}
           onToggleMapView={toggleMapView}
-          mapView={mapView}
+          mapView={mapView.mode}
           readOnly={readOnly}
+          mapProvider={mapProvider}
+          onMapProviderChange={handleMapProviderChange}
+          toggleMapView={toggleMapView}
+          mapRef={mapRef}
+          setWeatherPosition={setWeatherPosition}
+          setShowWeather={setShowWeather}
+          showWeather={showWeather}
+          toggleFullscreen={toggleFullscreen}
         />
       )}
 
@@ -1340,7 +1373,7 @@ export default function InteractiveMap({
           onEdit={handleEditClick}
           onDelete={handleDeleteParcel}
           onAnalyzeNDVI={() => setShowNDVIAnalysis(true)}
-          onClose={() => handleParcelSelect(null)}
+          onClose={() => setSelectedParcel(null)}
         />
       )}
 
@@ -1412,7 +1445,7 @@ export default function InteractiveMap({
               )
               .map(parcel => (
                 <div 
-                  key={parcel.id}
+                  key={String(parcel.id)}
                   className="p-2 hover:bg-accent rounded cursor-pointer text-sm"
                   onClick={() => {
                     handleParcelClick(parcel);

@@ -1,4 +1,5 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import React, { createContext, useCallback, useContext, useMemo, useState, useEffect } from 'react'
+import { toastService } from '../services/toastService';
 
 export type Toast = {
   id: number
@@ -33,6 +34,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, [dismiss])
 
   const value = useMemo(() => ({ toasts, show, dismiss }), [toasts, show, dismiss])
+
+  useEffect(() => {
+    toastService.setShow(show);
+  }, [show]);
 
   return (
     <ToastContext.Provider value={value}>

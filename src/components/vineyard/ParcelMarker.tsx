@@ -251,7 +251,7 @@ const ParcelMarker: React.FC<ParcelMarkerProps> = ({
           eventHandlers={{
             dragend: handleDragEnd,
           }}
-          // @ts-ignore - Custom property to identify the marker
+          // @ts-ignore
           markerIndex={index}
           icon={L.divIcon({
             className: `custom-marker ${isEditing ? 'editing' : ''}`,
@@ -271,7 +271,7 @@ const ParcelMarker: React.FC<ParcelMarkerProps> = ({
               </p>
               {isEditing && !readOnly && (
                 <Button
-                  size="xs"
+                  size="sm"
                   variant="destructive"
                   onClick={(e) => {
                     e.stopPropagation();
