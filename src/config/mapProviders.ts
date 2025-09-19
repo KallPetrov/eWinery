@@ -67,14 +67,3 @@ export const getMapProvider = (id: string): MapProvider => {
   return mapProviders.find(provider => provider.id === id) || defaultMapProvider;
 };
 
-// Helper component to render a map layer based on provider
-export const MapLayer: React.FC<{ provider: MapProvider }> = ({ provider }) => {
-  return (
-    <TileLayer
-      url={provider.url}
-      attribution={provider.attribution}
-      maxZoom={provider.maxZoom}
-      subdomains={provider.subdomains}
-    />
-  );
-};

@@ -1,24 +1,27 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
-import { MainLayout } from '@/layouts/MainLayout';
+import MainLayout from '@/layouts/MainLayout';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
-// Lazy load components for better performance
-const InventoryDashboard = lazy(() => import('@/components/inventory/InventoryDashboard'));
-const InventoryItemDetail = lazy(() => import('@/components/inventory/InventoryItemDetail'));
-const InventoryItemForm = lazy(() => import('@/components/inventory/InventoryItemForm'));
+// Lazy load page components
+const Dashboard = lazy(() => import('@/pages/Dashboard'));
+const Inventory = lazy(() => import('@/pages/Inventory'));
+const Production = lazy(() => import('@/pages/Production'));
+const QualityControl = lazy(() => import('@/pages/QualityControl'));
+const Reports = lazy(() => import('@/pages/Reports'));
+const Admin = lazy(() => import('@/pages/Admin'));
+const Settings = lazy(() => import('@/pages/Settings'));
+const ParcelDetail = lazy(() => import('@/pages/ParcelDetail'));
 
-// Create a loading component for lazy loading
 const LoadingFallback = () => (
-  <div className="flex items-center justify-center h-[80vh]">
-    <LoadingSpinner className="h-12 w-12" />
+  <div className="flex items-center justify-center h-screen">
+    <LoadingSpinner />
   </div>
 );
 
-// Create a wrapper component to handle lazy loading
-const LazyComponent = ({ component: Component, ...props }: any) => (
+const LazyRoute = ({ element: Element }: { element: React.ElementType }) => (
   <Suspense fallback={<LoadingFallback />}>
-    <Component {...props} />
+    <Element />
   </Suspense>
 );
 
@@ -27,34 +30,15 @@ export const router = createBrowserRouter([
     path: '/',
     element: <MainLayout />,
     children: [
-      {
-        path: '/',
-        element: <Navigate to="/inventory" replace />,
-      },
-      {
-        path: '/inventory',
-        element: <LazyComponent component={InventoryDashboard} />,
-        children: [
-          {
-            path: 'new',
-            element: <LazyComponent component={InventoryItemForm} />,
-          },
-          {
-            path: ':id',
-            element: <LazyComponent component={InventoryItemDetail} />,
-          },
-          {
-            path: ':id/edit',
-            element: <LazyComponent component={InventoryItemForm} isEditing />,
-          },
-        ],
-      },
-      // Add more routes here as needed
+      { path: '/', element: <Navigate to="/dashboard" replace /> },
+      { path: 'dashboard', element: <LazyRoute element={Dashboard} /> },
+      { path: 'inventory', element: <LazyRoute element={Inventory} /> },
+      { path: 'production', element: <LazyRoute element={Production} /> },
+      { path: 'quality-control', element: <LazyRoute element={QualityControl} /> },
+      { path: 'reports', element: <LazyRoute element={Reports} /> },
+      { path: 'admin', element: <LazyRoute element={Admin} /> },
+      { path: 'settings', element: <LazyRoute element={Settings} /> },
+      { path: 'parcels/:id', element: <LazyRoute element={ParcelDetail} /> },
     ],
   },
 ]);
-
-// This function can be used to programmatically navigate
-export const navigateTo = (path: string) => {
-  window.location.href = path;
-};

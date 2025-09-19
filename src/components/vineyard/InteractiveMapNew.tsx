@@ -63,20 +63,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { format } from 'date-fns';
 import { bg } from 'date-fns/locale';
 import ParcelMarker from './ParcelMarker';
-import { mapProviders, defaultMapProvider, MapLayer } from '@/config/mapProviders';
+import { mapProviders, defaultMapProvider } from '@/config/mapProviders';
 import WeatherWidget from '@/components/weather/WeatherWidget';
-import dynamic from 'next/dynamic';
 import NDVIAnalysis from '@/components/ndvi/NDVIAnalysis';
 
 // Dynamically import the 3D map component with no SSR
-const Map3D = dynamic(() => import('@/components/map/Map3D'), {
-  ssr: false,
-  loading: () => (
-    <div className="flex items-center justify-center h-full">
-      <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-    </div>
-  ),
-});
+const Map3D = React.lazy(() => import('@/components/map/Map3D'));
 
 // Fix for default marker icons
 // @ts-ignore
@@ -833,7 +825,7 @@ export default function InteractiveMap({
 
   // Toggle between 2D and 3D view
   const toggleMapView = useCallback(() => {
-    if (mapView === '2d') {
+    if (mapView.mode === '2d') {
       // Store current map center and zoom for when we return to 2D
       if (mapRef.current) {
         const center = mapRef.current.getCenter();
@@ -852,14 +844,6 @@ export default function InteractiveMap({
         mode: '2d',
       }));
     }
-  }, [mapView]); // In a real app, you would switch between Leaflet and a 3D map library here
-    toast({
-      title: mapView === '2d' ? '3D изглед' : '2D изглед',
-      description: mapView === '2d' 
-        ? '3D изгледът ще бъде добавен в следващата версия.'
-        : 'Връщане към 2D изглед.',
-{{ ... }}
-    });
   }, [mapView]);
 
   // Reset map view to initial position
@@ -1230,19 +1214,21 @@ export default function InteractiveMap({
   // Render 3D map if in 3D mode
   if (mapView.mode === '3d') {
     return (
-      <Map3D
-        parcels={parcels}
-        selectedParcel={selectedParcel}
-        initialView={{
-          center: mapView.center || initialCenter,
-          zoom: mapView.zoom || initialZoom,
-          pitch: mapView.pitch,
-          bearing: mapView.bearing,
-        }}
-        onBack={() => setMapView(prev => ({ ...prev, mode: '2d' }))}
-        onParcelSelect={handleParcelSelect}
-        className={className}
-      />
+      <React.Suspense fallback={<div>Loading...</div>}>
+        <Map3D
+          parcels={parcels}
+          selectedParcel={selectedParcel}
+          initialView={{
+            center: mapView.center || initialCenter,
+            zoom: mapView.zoom || initialZoom,
+            pitch: mapView.pitch,
+            bearing: mapView.bearing,
+          }}
+          onBack={() => setMapView(prev => ({ ...prev, mode: '2d' }))}
+          onParcelSelect={handleParcelSelect}
+          className={className}
+        />
+      </React.Suspense>
     );
   }
 
@@ -1266,9 +1252,6 @@ export default function InteractiveMap({
           contextmenu: handleMapRightClick,
         }}
       >
-        {/* Base Map Layer */}
-        <MapLayer provider={mapProvider} />
-
         {/* Parcel Polygons */}
         <LayerGroup>
           {parcels.map(parcel => {
