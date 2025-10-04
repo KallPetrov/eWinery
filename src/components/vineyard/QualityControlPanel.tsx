@@ -98,7 +98,6 @@ export default function QualityControlPanel({ className = '' }: QualityControlPa
     theme = 'dark'
   }
 
-  const { theme } = useTheme()
   const [activeTab, setActiveTab] = useState<'overview' | 'trends' | 'parcels' | 'recommendations'>('overview')
   const [selectedParcel, setSelectedParcel] = useState<number | null>(null)
   const [dateFilter, setDateFilter] = useState('last-month')

@@ -102,16 +102,6 @@ interface ActivityModuleProps {
 }
 
 export default function ActivityModule({ className = '' }: ActivityModuleProps) {
-  // Safely use theme with fallback
-  let theme = 'dark'
-  try {
-    const themeContext = useTheme()
-    theme = themeContext.theme
-  } catch (error) {
-    // Fallback to dark theme if no ThemeProvider
-    theme = 'dark'
-  }
-
   const { theme } = useTheme()
   const [activeTab, setActiveTab] = useState<'tasks' | 'calendar' | 'team' | 'reports'>('tasks')
   const [selectedCategory, setSelectedCategory] = useState('all')
