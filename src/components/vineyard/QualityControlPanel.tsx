@@ -1,10 +1,12 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useTheme } from '../../contexts/ThemeContext'
+import { useToast } from '../../contexts/ToastContext'
 import { FlaskConical, TrendingUp, Calendar, Filter, Download, AlertCircle, CheckCircle, Clock } from 'lucide-react'
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, RadialBarChart, RadialBar } from 'recharts'
+import { useLocation } from 'react-router-dom'
 
 // Mock data за лабораторни анализи
-const qualityData = [
+const initialQualityData = [
   { date: '2024-01-15', ph: 3.2, sugar: 18.5, acidity: 7.2, alcohol: 0, status: 'early' },
   { date: '2024-02-15', ph: 3.3, sugar: 19.8, acidity: 6.9, alcohol: 0, status: 'early' },
   { date: '2024-03-15', ph: 3.4, sugar: 20.2, acidity: 6.7, alcohol: 0, status: 'developing' },
@@ -68,10 +70,10 @@ const recommendations = [
   {
     id: 2,
     type: 'info',
-    title: 'Оптимално време за берене',
+    title: 'Оптимално време за бране',
     description: 'Парцел А1 достигна идеална зрелост',
     priority: 'medium',
-    action: 'Планирайте берене в следващите 5-7 дни'
+    action: 'Планирайте бране в следващите 5-7 дни'
   },
   {
     id: 3,
@@ -88,19 +90,54 @@ interface QualityControlPanelProps {
 }
 
 export default function QualityControlPanel({ className = '' }: QualityControlPanelProps) {
-  // Safely use theme with fallback
-  let theme = 'dark'
-  try {
-    const themeContext = useTheme()
-    theme = themeContext.theme
-  } catch (error) {
-    // Fallback to dark theme if no ThemeProvider
-    theme = 'dark'
-  }
-
-  const [activeTab, setActiveTab] = useState<'overview' | 'trends' | 'parcels' | 'recommendations'>('overview')
+seState<'overview' | 'trends' | 'parcels' | 'recommendations'>('overview')
   const [selectedParcel, setSelectedParcel] = useState<number | null>(null)
   const [dateFilter, setDateFilter] = useState('last-month')
+  const [qualityData, setQualityData] = useState(initialQualityData)
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [form, setForm] = useState({
+    date: new Date().toISOString().slice(0,10),
+    ph: 3.5,
+    sugar: 20.0,
+    acidity: 6.5
+  })
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null)
+
+  const handleCSVImport = (file: File) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        const text = String(reader.result || '')
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+        if (lines.length === 0) { show({ type: 'error', message: 'Празен CSV файл.' }); return }
+        const header = lines[0].toLowerCase().split(',').map(h => h.trim())
+        const required = ['date','ph','sugar','acidity']
+        const missing = required.filter(r => !header.includes(r))
+        if (missing.length) { show({ type: 'error', message: `Липсващи колони: ${missing.join(', ')}` }); return }
+        const idx = {
+          date: header.indexOf('date'),
+          ph: header.indexOf('ph'),
+          sugar: header.indexOf('sugar'),
+          acidity: header.indexOf('acidity')
+        }
+        const imported = lines.slice(1).map((row) => {
+          const cols = row.split(',')
+          const date = cols[idx.date]?.trim()
+          const ph = Number(cols[idx.ph])
+          const sugar = Number(cols[idx.sugar])
+          const acidity = Number(cols[idx.acidity])
+          if (!date || Number.isNaN(ph) || Number.isNaN(sugar) || Number.isNaN(acidity)) return null
+          return { date, ph, sugar, acidity, alcohol: 0, status: 'custom' }
+        }).filter(Boolean) as typeof initialQualityData
+        if (!imported.length) { show({ type: 'warning', message: 'Няма валидни редове за импорт.' }); return }
+        setQualityData(prev => [...prev, ...imported])
+        show({ type: 'success', message: `Импортирани записи: ${imported.length}.` })
+      } catch (e) {
+        show({ type: 'error', message: 'Грешка при импорт на CSV.' })
+      }
+    }
+    reader.readAsText(file)
+  }
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -158,9 +195,17 @@ export default function QualityControlPanel({ className = '' }: QualityControlPa
               <option value="last-month">Последен месец</option>
               <option value="last-quarter">Последно тримесечие</option>
             </select>
-            <button className={`p-2 rounded ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}>
+            <button onClick={() => setShowAddModal(true)} className={`${theme === 'dark' ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-purple-500 hover:bg-purple-600 text-white'} px-3 py-1 rounded text-sm`}>
+              Добави измерване
+            </button>
+            <button className={`p-2 rounded ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} onClick={() => fileInputRef.current?.click()} title="Импорт CSV">
               <Download className="w-4 h-4" />
             </button>
+            <input ref={fileInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) handleCSVImport(f)
+              e.currentTarget.value = ''
+            }} />
           </div>
         </div>
       </div>
@@ -361,6 +406,62 @@ export default function QualityControlPanel({ className = '' }: QualityControlPa
           </div>
         )}
       </div>
+      {/* Modal: Добави измерване */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowAddModal(false)} />
+          <div className={`${theme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-gray-900'} relative z-10 w-full max-w-lg rounded-lg border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'} p-4`}>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-lg font-semibold">Добави лабораторно измерване</h4>
+              <button onClick={() => setShowAddModal(false)} className={`${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-100'} p-2 rounded`}>✕</button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                const ph = Number(form.ph)
+                const sugar = Number(form.sugar)
+                const acidity = Number(form.acidity)
+                if (!form.date) { show({ type: 'error', message: 'Моля, изберете дата.' }); return }
+                if (Number.isNaN(ph) || ph < 0 || ph > 14) { show({ type: 'error', message: 'pH трябва да е между 0 и 14.' }); return }
+                if (Number.isNaN(sugar) || sugar < 0) { show({ type: 'error', message: 'Захар (Brix) трябва да е >= 0.' }); return }
+                if (Number.isNaN(acidity) || acidity < 0) { show({ type: 'error', message: 'Киселинност трябва да е >= 0.' }); return }
+                const entry = { date: form.date, ph, sugar, acidity, alcohol: 0, status: 'custom' }
+                setQualityData(prev => [...prev, entry])
+                setShowAddModal(false)
+                show({ type: 'success', message: 'Измерването е добавено успешно.' })
+              }}
+              className="space-y-3"
+            >
+              <div>
+                <label className="text-sm block mb-1">Дата</label>
+                <input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="text-sm block mb-1">pH</label>
+                  <input type="number" step="0.1" value={form.ph} onChange={e => setForm({ ...form, ph: Number(e.target.value) as any })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} />
+                </div>
+                <div>
+                  <label className="text-sm block mb-1">Захар (Brix)</label>
+                  <input type="number" step="0.1" value={form.sugar} onChange={e => setForm({ ...form, sugar: Number(e.target.value) as any })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} />
+                </div>
+                <div>
+                  <label className="text-sm block mb-1">Киселинност</label>
+                  <input type="number" step="0.1" value={form.acidity} onChange={e => setForm({ ...form, acidity: Number(e.target.value) as any })} className={`w-full px-3 py-2 rounded border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'}`} />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddModal(false)} className={`${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600' : 'bg-gray-100 hover:bg-gray-200'} px-4 py-2 rounded`}>
+                  Отказ
+                </button>
+                <button type="submit" className={`${theme === 'dark' ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-purple-500 hover:bg-purple-600 text-white'} px-4 py-2 rounded`}>
+                  Добави
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
