@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Cloud, Sun, CloudRain, Wind, Droplets, Thermometer, Eye, AlertTriangle, TrendingUp, Calendar } from 'lucide-react'
+import { useTheme } from '../../contexts/ThemeContext'
 
 // Mock weather data
 const currentWeather = {
@@ -61,8 +62,7 @@ interface WeatherWidgetProps {
 }
 
 export default function WeatherWidget({ className = '' }: WeatherWidgetProps) {
-  // Use dark theme as default fallback
-  const theme = 'dark'
+  const { theme } = useTheme()
   
   const [activeTab, setActiveTab] = useState<'current' | 'forecast' | 'alerts' | 'history'>('current')
   const [currentTime, setCurrentTime] = useState(new Date())
@@ -95,7 +95,7 @@ export default function WeatherWidget({ className = '' }: WeatherWidgetProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             <Cloud className={`w-5 h-5 mr-2 ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'}`} />
-            <h3 className="text-lg font-semibold">Метеорологичен виджет</h3>
+            <h3 className="text-lg font-semibold">Метеорологичен модул</h3>
           </div>
           <div className="text-sm text-gray-500">
             {currentTime.toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })}
@@ -104,8 +104,8 @@ export default function WeatherWidget({ className = '' }: WeatherWidgetProps) {
       </div>
 
       {/* Tab Navigation */}
-      <div className={`p-4 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-        <div className="flex space-x-2">
+      <div className={`p-2 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
+        <div className="flex flex-wrap gap-1">
           {[
             { id: 'current', label: 'Сега', icon: Thermometer },
             { id: 'forecast', label: 'Прогноза', icon: Calendar },
@@ -117,16 +117,16 @@ export default function WeatherWidget({ className = '' }: WeatherWidgetProps) {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`px-3 py-2 rounded-lg flex items-center space-x-2 text-sm transition-colors ${
+                className={`px-2 py-1 rounded-md flex items-center space-x-1 text-xs transition-colors ${
                   activeTab === tab.id
                     ? theme === 'dark' ? 'bg-yellow-600 text-white' : 'bg-yellow-500 text-white'
                     : theme === 'dark' ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-3 h-3" />
                 <span>{tab.label}</span>
                 {tab.id === 'alerts' && alerts.length > 0 && (
-                  <span className="bg-red-500 text-white text-xs rounded-full px-2 py-0.5 ml-1">
+                  <span className="bg-red-500 text-white text-[10px] rounded-full px-1.5 py-0.5 ml-0.5">
                     {alerts.length}
                   </span>
                 )}
@@ -137,7 +137,7 @@ export default function WeatherWidget({ className = '' }: WeatherWidgetProps) {
       </div>
 
       {/* Content */}
-      <div className="p-4">
+      <div className="p-3">
         {activeTab === 'current' && (
           <div className="space-y-4">
             {/* Current Weather */}
@@ -239,24 +239,21 @@ export default function WeatherWidget({ className = '' }: WeatherWidgetProps) {
         )}
 
         {activeTab === 'history' && (
-          <div className="space-y-4">
-            <div className="text-sm text-gray-500 mb-4">Средни стойности за последните 12 месеца</div>
-            <div className="space-y-2">
-              {historicalData.map((month, index) => (
-                <div key={index} className={`flex items-center justify-between p-2 rounded ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-50'}`}>
-                  <span className="text-sm font-medium">{month.month}</span>
-                  <div className="flex items-center space-x-4">
-                    <div className="flex items-center space-x-1">
-                      <Thermometer className="w-4 h-4 text-red-500" />
-                      <span className="text-sm">{month.temp}°C</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <Droplets className="w-4 h-4 text-blue-500" />
-                      <span className="text-sm">{month.rainfall}мм</span>
-                    </div>
-                  </div>
-                </div>
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-2">
+              {['Ден', 'Седмица', 'Месец', 'Сезон', 'Година', 'Персонализиран'].map((period) => (
+                <button
+                  key={period}
+                  className={`py-2 px-1 rounded-lg text-xs font-medium ${
+                    theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600' : 'bg-gray-100 hover:bg-gray-200'
+                  }`}
+                >
+                  {period}
+                </button>
               ))}
+            </div>
+            <div className="h-40 flex items-center justify-center text-sm text-gray-500">
+              Изберете период за исторически данни
             </div>
           </div>
         )}

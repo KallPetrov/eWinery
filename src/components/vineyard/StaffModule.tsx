@@ -1,457 +1,145 @@
-import React, { useState } from 'react'
-import { Users, Clock, Calendar, MapPin, Phone, Mail, Award, AlertCircle, CheckCircle, Plus, Filter, Search } from 'lucide-react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Users, Calendar, Clock, Phone, Mail, MapPin } from "lucide-react";
 
-// Mock data for staff
-const staffMembers = [
-  {
-    id: 'S001',
-    name: 'Иван Петров',
-    position: 'Главен винопроизводител',
-    department: 'Производство',
-    phone: '+359 888 123 456',
-    email: 'ivan.petrov@winery.bg',
-    status: 'active',
-    shift: 'Дневна смяна',
-    experience: '15 години',
-    certifications: ['Енолог', 'Сомелиер'],
-    currentTask: 'Контрол на ферментация - Партида B2024-001',
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=ivan'
-  },
-  {
-    id: 'S002',
-    name: 'Мария Георгиева',
-    position: 'Лаборант',
-    department: 'Качество',
-    phone: '+359 888 234 567',
-    email: 'maria.georgieva@winery.bg',
-    status: 'active',
-    shift: 'Дневна смяна',
-    experience: '8 години',
-    certifications: ['Химик-аналитик'],
-    currentTask: 'Анализ на pH стойности',
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=maria'
-  },
-  {
-    id: 'S003',
-    name: 'Георги Стоянов',
-    position: 'Оператор лозя',
-    department: 'Лозарство',
-    phone: '+359 888 345 678',
-    email: 'georgi.stoyanov@winery.bg',
-    status: 'on-leave',
-    shift: 'Дневна смяна',
-    experience: '12 години',
-    certifications: ['Лозар'],
-    currentTask: 'Почивка до 25.01.2024',
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=georgi'
-  },
-  {
-    id: 'S004',
-    name: 'Елена Димитрова',
-    position: 'Складов работник',
-    department: 'Логистика',
-    phone: '+359 888 456 789',
-    email: 'elena.dimitrova@winery.bg',
-    status: 'active',
-    shift: 'Нощна смяна',
-    experience: '5 години',
-    certifications: ['Мотокаристка'],
-    currentTask: 'Подготовка за бутилиране',
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=elena'
-  }
-]
-
-const workSchedule = [
-  {
-    date: '2024-01-15',
-    shifts: [
-      {
-        type: 'Дневна смяна',
-        time: '08:00 - 16:00',
-        staff: ['Иван Петров', 'Мария Георгиева', 'Петър Николов'],
-        tasks: ['Контрол на ферментация', 'Лабораторни анализи', 'Почистване на резервоари']
-      },
-      {
-        type: 'Нощна смяна',
-        time: '20:00 - 04:00',
-        staff: ['Елена Димитрова', 'Стефан Василев'],
-        tasks: ['Мониторинг на температури', 'Подготовка за бутилиране']
-      }
-    ]
-  }
-]
-
-const performanceData = [
-  {
-    id: 'S001',
-    name: 'Иван Петров',
-    tasksCompleted: 45,
-    tasksAssigned: 48,
-    efficiency: 93.8,
-    rating: 4.8,
-    lastEvaluation: '2024-01-01'
-  },
-  {
-    id: 'S002',
-    name: 'Мария Георгиева',
-    tasksCompleted: 38,
-    tasksAssigned: 40,
-    efficiency: 95.0,
-    rating: 4.9,
-    lastEvaluation: '2024-01-01'
-  },
-  {
-    id: 'S004',
-    name: 'Елена Димитрова',
-    tasksCompleted: 52,
-    tasksAssigned: 55,
-    efficiency: 94.5,
-    rating: 4.7,
-    lastEvaluation: '2024-01-01'
-  }
-]
-
-interface StaffModuleProps {
-  className?: string
+interface StaffMember {
+  id: string;
+  name: string;
+  role: string;
+  avatar?: string;
+  phone: string;
+  email: string;
+  location: string;
+  status: "active" | "on-leave" | "off-duty";
+  hoursThisWeek: number;
+  tasksCompleted: number;
 }
 
-export default function StaffModule({ className = '' }: StaffModuleProps) {
-  const theme = 'dark'
-  const [activeTab, setActiveTab] = useState<'overview' | 'schedule' | 'performance' | 'management'>('overview')
-  const [selectedDepartment, setSelectedDepartment] = useState('all')
-  const [searchTerm, setSearchTerm] = useState('')
+const mockStaff: StaffMember[] = [
+  { id: "1", name: "Иван Петров", role: "Лозар", phone: "+359 88 123 4567", email: "ivan@vineyard.bg", location: "Парцел А", status: "active", hoursThisWeek: 38, tasksCompleted: 12 },
+  { id: "2", name: "Мария Георгиева", role: "Агроном", phone: "+359 88 234 5678", email: "maria@vineyard.bg", location: "Офис", status: "active", hoursThisWeek: 40, tasksCompleted: 8 },
+  { id: "3", name: "Георги Димитров", role: "Лозар", phone: "+359 88 345 6789", email: "georgi@vineyard.bg", location: "Парцел Б", status: "on-leave", hoursThisWeek: 0, tasksCompleted: 0 },
+  { id: "4", name: "Елена Иванова", role: "Винар", phone: "+359 88 456 7890", email: "elena@vineyard.bg", location: "Изба", status: "active", hoursThisWeek: 42, tasksCompleted: 15 },
+];
 
+export default function StaffModule() {
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-500'
-      case 'on-leave': return 'bg-yellow-500'
-      case 'sick': return 'bg-red-500'
-      case 'vacation': return 'bg-blue-500'
-      default: return 'bg-gray-500'
+      case "active": return "bg-green-500";
+      case "on-leave": return "bg-yellow-500";
+      case "off-duty": return "bg-gray-500";
+      default: return "bg-gray-500";
     }
-  }
+  };
 
-  const getStatusText = (status: string) => {
+  const getStatusLabel = (status: string) => {
     switch (status) {
-      case 'active': return 'Активен'
-      case 'on-leave': return 'В отпуск'
-      case 'sick': return 'Болничен'
-      case 'vacation': return 'Ваканция'
-      default: return 'Неизвестен'
+      case "active": return "Активен";
+      case "on-leave": return "В отпуск";
+      case "off-duty": return "Извън работа";
+      default: return status;
     }
-  }
-
-  const filteredStaff = staffMembers.filter(member => {
-    const matchesDepartment = selectedDepartment === 'all' || member.department === selectedDepartment
-    const matchesSearch = member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         member.position.toLowerCase().includes(searchTerm.toLowerCase())
-    return matchesDepartment && matchesSearch
-  })
+  };
 
   return (
-    <div className={`${className} ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} rounded-lg border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-      {/* Header */}
-      <div className={`p-4 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            <Users className={`w-5 h-5 mr-2 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} />
-            <h3 className="text-lg font-semibold">Управление на персонал</h3>
-          </div>
-          <div className="flex items-center space-x-2">
-            <button className={`px-3 py-1 rounded text-sm ${theme === 'dark' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-blue-500 text-white hover:bg-blue-600'}`}>
-              <Plus className="w-4 h-4 inline mr-1" />
-              Добави служител
-            </button>
-          </div>
+    <div className="bg-slate-900 min-h-screen p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold text-white">Персонал</h1>
+          <p className="text-slate-400 mt-1">Управление на екипа</p>
         </div>
-      </div>
 
-      {/* Tab Navigation */}
-      <div className={`p-4 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-        <div className="flex space-x-2 overflow-x-auto">
-          {[
-            { id: 'overview', label: 'Преглед', icon: Users },
-            { id: 'schedule', label: 'График', icon: Calendar },
-            { id: 'performance', label: 'Ефективност', icon: Award },
-            { id: 'management', label: 'Управление', icon: Clock }
-          ].map((tab) => {
-            const Icon = tab.icon
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`px-4 py-2 rounded-lg flex items-center space-x-2 text-sm transition-colors whitespace-nowrap ${
-                  activeTab === tab.id
-                    ? theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white'
-                    : theme === 'dark' ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-              </button>
-            )
-          })}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-slate-400">Общо служители</CardTitle>
+              <Users className="h-4 w-4 text-blue-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-white">{mockStaff.length}</div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-slate-400">Активни</CardTitle>
+              <Users className="h-4 w-4 text-green-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-white">{mockStaff.filter(s => s.status === "active").length}</div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-slate-400">Часове тази седмица</CardTitle>
+              <Clock className="h-4 w-4 text-purple-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-white">{mockStaff.reduce((sum, s) => sum + s.hoursThisWeek, 0)}</div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-slate-400">Завършени задачи</CardTitle>
+              <Calendar className="h-4 w-4 text-yellow-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-white">{mockStaff.reduce((sum, s) => sum + s.tasksCompleted, 0)}</div>
+            </CardContent>
+          </Card>
         </div>
-      </div>
 
-      {/* Content */}
-      <div className="p-4">
-        {activeTab === 'overview' && (
-          <div className="space-y-6">
-            {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-                <div className="flex items-center space-x-2 mb-2">
-                  <Users className="w-4 h-4 text-blue-500" />
-                  <span className="text-sm text-gray-500">Общо служители</span>
-                </div>
-                <div className="text-2xl font-bold">{staffMembers.length}</div>
-                <div className="text-xs text-green-500">+2 този месец</div>
-              </div>
-
-              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-                <div className="flex items-center space-x-2 mb-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" />
-                  <span className="text-sm text-gray-500">Активни</span>
-                </div>
-                <div className="text-2xl font-bold">{staffMembers.filter(s => s.status === 'active').length}</div>
-                <div className="text-xs text-blue-500">На работа</div>
-              </div>
-
-              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-                <div className="flex items-center space-x-2 mb-2">
-                  <Clock className="w-4 h-4 text-yellow-500" />
-                  <span className="text-sm text-gray-500">В отпуск</span>
-                </div>
-                <div className="text-2xl font-bold">{staffMembers.filter(s => s.status === 'on-leave').length}</div>
-                <div className="text-xs text-yellow-500">Временно отсъстващи</div>
-              </div>
-
-              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-                <div className="flex items-center space-x-2 mb-2">
-                  <Award className="w-4 h-4 text-purple-500" />
-                  <span className="text-sm text-gray-500">Средна ефективност</span>
-                </div>
-                <div className="text-2xl font-bold">94.1%</div>
-                <div className="text-xs text-green-500">+1.2% от миналия месец</div>
-              </div>
-            </div>
-
-            {/* Filters */}
-            <div className="flex flex-wrap gap-4 items-center">
-              <div className="flex items-center space-x-2">
-                <Filter className="w-4 h-4 text-gray-400" />
-                <select 
-                  value={selectedDepartment}
-                  onChange={(e) => setSelectedDepartment(e.target.value)}
-                  className={`px-3 py-1 rounded border text-sm ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300'}`}
-                >
-                  <option value="all">Всички отдели</option>
-                  <option value="Производство">Производство</option>
-                  <option value="Качество">Качество</option>
-                  <option value="Лозарство">Лозарство</option>
-                  <option value="Логистика">Логистика</option>
-                </select>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <Search className="w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Търси служител..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className={`px-3 py-1 rounded border text-sm ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300'}`}
-                />
-              </div>
-            </div>
-
-            {/* Staff List */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredStaff.map((member) => (
-                <div key={member.id} className={`p-4 rounded-lg border ${theme === 'dark' ? 'border-slate-600 bg-slate-700' : 'border-gray-200 bg-white'}`}>
-                  <div className="flex items-start space-x-3">
-                    <img 
-                      src={member.avatar} 
-                      alt={member.name}
-                      className="w-12 h-12 rounded-full"
-                    />
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-1">
-                        <h4 className="font-semibold">{member.name}</h4>
-                        <div className={`w-3 h-3 rounded-full ${getStatusColor(member.status)}`}></div>
+        <Card className="bg-slate-800 border-slate-700">
+          <CardHeader>
+            <CardTitle className="text-white">Списък на персонала</CardTitle>
+            <CardDescription className="text-slate-400">Преглед на всички служители</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {mockStaff.map((staff) => (
+                <div key={staff.id} className="flex items-center justify-between p-4 bg-slate-700/50 rounded-lg">
+                  <div className="flex items-center gap-4">
+                    <Avatar>
+                      <AvatarImage src={staff.avatar} />
+                      <AvatarFallback className="bg-slate-600 text-white">{staff.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-semibold text-white">{staff.name}</h4>
+                        <div className={`w-2 h-2 rounded-full ${getStatusColor(staff.status)}`} />
+                        <Badge variant="secondary" className="text-xs">{getStatusLabel(staff.status)}</Badge>
                       </div>
-                      
-                      <div className="text-sm text-gray-500 mb-2">{member.position}</div>
-                      
-                      <div className="space-y-1 text-sm">
-                        <div className="flex items-center space-x-2">
-                          <MapPin className="w-3 h-3 text-gray-400" />
-                          <span>{member.department}</span>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Clock className="w-3 h-3 text-gray-400" />
-                          <span>{member.shift}</span>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Phone className="w-3 h-3 text-gray-400" />
-                          <span>{member.phone}</span>
-                        </div>
-                      </div>
-
-                      <div className="mt-3 p-2 rounded bg-gray-50 dark:bg-slate-600">
-                        <div className="text-xs text-gray-500 mb-1">Текуща задача:</div>
-                        <div className="text-sm">{member.currentTask}</div>
-                      </div>
-
-                      <div className="mt-2 flex flex-wrap gap-1">
-                        {member.certifications.map((cert, index) => (
-                          <span key={index} className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs rounded">
-                            {cert}
-                          </span>
-                        ))}
+                      <p className="text-sm text-slate-400">{staff.role}</p>
+                      <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
+                        <span className="flex items-center gap-1">
+                          <MapPin className="w-3 h-3" />
+                          {staff.location}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Phone className="w-3 h-3" />
+                          {staff.phone}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Mail className="w-3 h-3" />
+                          {staff.email}
+                        </span>
                       </div>
                     </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-sm text-slate-400">Тази седмица</div>
+                    <div className="text-lg font-bold text-white">{staff.hoursThisWeek}ч</div>
+                    <div className="text-xs text-slate-500">{staff.tasksCompleted} задачи</div>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-        )}
-
-        {activeTab === 'schedule' && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h4 className="font-semibold">Работен график - 15 Януари 2024</h4>
-              <button className={`px-3 py-1 rounded text-sm ${theme === 'dark' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-blue-500 text-white hover:bg-blue-600'}`}>
-                Редактирай график
-              </button>
-            </div>
-
-            {workSchedule[0].shifts.map((shift, index) => (
-              <div key={index} className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-                <div className="flex items-center justify-between mb-4">
-                  <h5 className="font-semibold">{shift.type}</h5>
-                  <span className="text-sm text-gray-500">{shift.time}</span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <h6 className="text-sm font-medium mb-2">Служители ({shift.staff.length})</h6>
-                    <div className="space-y-1">
-                      {shift.staff.map((name, idx) => (
-                        <div key={idx} className="flex items-center space-x-2">
-                          <CheckCircle className="w-4 h-4 text-green-500" />
-                          <span className="text-sm">{name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <h6 className="text-sm font-medium mb-2">Задачи ({shift.tasks.length})</h6>
-                    <div className="space-y-1">
-                      {shift.tasks.map((task, idx) => (
-                        <div key={idx} className="flex items-center space-x-2">
-                          <Clock className="w-4 h-4 text-blue-500" />
-                          <span className="text-sm">{task}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {activeTab === 'performance' && (
-          <div className="space-y-4">
-            {performanceData.map((member) => (
-              <div key={member.id} className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-                <div className="flex items-center justify-between mb-4">
-                  <h4 className="font-semibold">{member.name}</h4>
-                  <div className="flex items-center space-x-2">
-                    <Award className="w-4 h-4 text-yellow-500" />
-                    <span className="text-sm font-medium">{member.rating}/5.0</span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-4 mb-4">
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-green-500">{member.tasksCompleted}</div>
-                    <div className="text-sm text-gray-500">Завършени задачи</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-blue-500">{member.tasksAssigned}</div>
-                    <div className="text-sm text-gray-500">Възложени задачи</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-purple-500">{member.efficiency}%</div>
-                    <div className="text-sm text-gray-500">Ефективност</div>
-                  </div>
-                </div>
-
-                <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 mb-2">
-                  <div 
-                    className="bg-green-500 h-2 rounded-full"
-                    style={{ width: `${(member.tasksCompleted / member.tasksAssigned) * 100}%` }}
-                  ></div>
-                </div>
-                <div className="text-xs text-gray-500">
-                  Последна оценка: {member.lastEvaluation}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {activeTab === 'management' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Quick Actions */}
-              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-                <h4 className="font-semibold mb-4">Бързи действия</h4>
-                <div className="space-y-2">
-                  <button className={`w-full p-2 rounded text-left text-sm ${theme === 'dark' ? 'bg-slate-600 hover:bg-slate-500' : 'bg-white hover:bg-gray-50'} border ${theme === 'dark' ? 'border-slate-500' : 'border-gray-200'}`}>
-                    <Plus className="w-4 h-4 inline mr-2" />
-                    Добави нов служител
-                  </button>
-                  <button className={`w-full p-2 rounded text-left text-sm ${theme === 'dark' ? 'bg-slate-600 hover:bg-slate-500' : 'bg-white hover:bg-gray-50'} border ${theme === 'dark' ? 'border-slate-500' : 'border-gray-200'}`}>
-                    <Calendar className="w-4 h-4 inline mr-2" />
-                    Планирай смени
-                  </button>
-                  <button className={`w-full p-2 rounded text-left text-sm ${theme === 'dark' ? 'bg-slate-600 hover:bg-slate-500' : 'bg-white hover:bg-gray-50'} border ${theme === 'dark' ? 'border-slate-500' : 'border-gray-200'}`}>
-                    <Award className="w-4 h-4 inline mr-2" />
-                    Направи оценка
-                  </button>
-                </div>
-              </div>
-
-              {/* Notifications */}
-              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-                <h4 className="font-semibold mb-4">Известия</h4>
-                <div className="space-y-3">
-                  <div className="flex items-start space-x-2">
-                    <AlertCircle className="w-4 h-4 text-yellow-500 mt-0.5" />
-                    <div className="text-sm">
-                      <div className="font-medium">Георги Стоянов</div>
-                      <div className="text-gray-500">В отпуск до 25.01.2024</div>
-                    </div>
-                  </div>
-                  <div className="flex items-start space-x-2">
-                    <CheckCircle className="w-4 h-4 text-green-500 mt-0.5" />
-                    <div className="text-sm">
-                      <div className="font-medium">Мария Георгиева</div>
-                      <div className="text-gray-500">Завърши всички задачи за днес</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+          </CardContent>
+        </Card>
       </div>
     </div>
-  )
+  );
 }
