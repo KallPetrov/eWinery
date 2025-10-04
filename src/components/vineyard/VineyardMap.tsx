@@ -297,7 +297,7 @@ const VineyardMap: React.FC<VineyardMapProps> = ({
 
                   <LayersControl.Overlay checked name="Лозови парцели">
                     <GeoJSON
-                      data={mockVineyardParcels}
+                      data={mockVineyardParcels as any}
                       style={parcelStyle}
                       onEachFeature={(feature, layer) => {
                         layer.on({

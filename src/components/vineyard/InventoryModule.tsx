@@ -1,172 +1,132 @@
 import React, { useState } from 'react'
-import { useTheme } from '../../contexts/ThemeContext'
-import { Package, AlertTriangle, TrendingDown, TrendingUp, Plus, Search, Filter, ShoppingCart, Truck, Calendar, BarChart3 } from 'lucide-react'
+import { Package, TrendingDown, AlertTriangle, CheckCircle, Search, Filter, Plus, Minus, BarChart3, Calendar } from 'lucide-react'
+import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 
-// Mock data за инвентар
+// Mock inventory data
 const inventoryItems = [
   {
-    id: 'INV-001',
-    name: 'Сяра за пръскане',
-    category: 'chemicals',
-    quantity: 45,
-    unit: 'кг',
-    minStock: 50,
-    maxStock: 200,
-    price: 12.50,
-    supplier: 'АгроХим ЕООД',
-    lastRestocked: '2024-01-10',
-    expiryDate: '2025-06-30',
-    location: 'Склад А - Рафт 3',
-    status: 'low'
+    id: 1,
+    name: 'Бутилки 750ml',
+    category: 'Опаковки',
+    quantity: 15000,
+    minStock: 10000,
+    unit: 'бр.',
+    status: 'good',
+    location: 'Склад А',
+    lastRestocked: '2024-01-15',
+    supplier: 'ГласПак ООД'
   },
   {
-    id: 'INV-002',
-    name: 'Органичен компост',
-    category: 'fertilizers',
-    quantity: 2500,
-    unit: 'кг',
-    minStock: 1000,
-    maxStock: 5000,
-    price: 0.80,
-    supplier: 'БиоТор АД',
-    lastRestocked: '2024-01-05',
-    expiryDate: null,
-    location: 'Външен склад',
-    status: 'optimal'
-  },
-  {
-    id: 'INV-003',
-    name: 'Медни препарати',
-    category: 'chemicals',
-    quantity: 15,
-    unit: 'л',
-    minStock: 20,
-    maxStock: 100,
-    price: 25.00,
-    supplier: 'АгроХим ЕООД',
+    id: 2,
+    name: 'Корки натурални',
+    category: 'Опаковки',
+    quantity: 8500,
+    minStock: 12000,
+    unit: 'бр.',
+    status: 'low',
+    location: 'Склад А',
     lastRestocked: '2023-12-20',
-    expiryDate: '2024-12-31',
-    location: 'Склад А - Рафт 1',
-    status: 'critical'
+    supplier: 'КоркИмпорт'
   },
   {
-    id: 'INV-004',
-    name: 'Азотен тор',
-    category: 'fertilizers',
-    quantity: 800,
-    unit: 'кг',
-    minStock: 500,
-    maxStock: 2000,
-    price: 1.20,
-    supplier: 'АгроТор ООД',
-    lastRestocked: '2024-01-12',
-    expiryDate: null,
-    location: 'Склад Б',
-    status: 'optimal'
-  },
-  {
-    id: 'INV-005',
-    name: 'Пръскачка 200л',
-    category: 'equipment',
-    quantity: 2,
-    unit: 'бр',
-    minStock: 1,
-    maxStock: 3,
-    price: 1500.00,
-    supplier: 'АгроМашини ЕООД',
-    lastRestocked: '2023-03-15',
-    expiryDate: null,
-    location: 'Гараж',
-    status: 'optimal'
-  },
-  {
-    id: 'INV-006',
-    name: 'Защитни ръкавици',
-    category: 'supplies',
-    quantity: 8,
-    unit: 'чифта',
-    minStock: 20,
-    maxStock: 100,
-    price: 5.50,
-    supplier: 'Работно Облекло ООД',
-    lastRestocked: '2023-11-20',
-    expiryDate: null,
-    location: 'Склад А - Рафт 5',
-    status: 'low'
-  },
-  {
-    id: 'INV-007',
-    name: 'Дъбови бъчви 225л',
-    category: 'equipment',
-    quantity: 12,
-    unit: 'бр',
-    minStock: 10,
-    maxStock: 30,
-    price: 850.00,
-    supplier: 'Бъчварство Петров',
-    lastRestocked: '2023-08-10',
-    expiryDate: null,
-    location: 'Винарска изба',
-    status: 'optimal'
-  },
-  {
-    id: 'INV-008',
-    name: 'Стъклени бутилки 750мл',
-    category: 'supplies',
+    id: 3,
+    name: 'Етикети Каберне',
+    category: 'Етикети',
     quantity: 5000,
-    unit: 'бр',
-    minStock: 3000,
-    maxStock: 10000,
-    price: 0.45,
-    supplier: 'Стъкларски Завод',
-    lastRestocked: '2024-01-08',
-    expiryDate: null,
+    minStock: 8000,
+    unit: 'бр.',
+    status: 'critical',
+    location: 'Склад Б',
+    lastRestocked: '2023-11-10',
+    supplier: 'ПринтЛейбъл'
+  },
+  {
+    id: 4,
+    name: 'Сяра за дезинфекция',
+    category: 'Химикали',
+    quantity: 250,
+    minStock: 100,
+    unit: 'кг',
+    status: 'good',
     location: 'Склад В',
-    status: 'optimal'
+    lastRestocked: '2024-01-20',
+    supplier: 'АгроХим'
+  },
+  {
+    id: 5,
+    name: 'Дъбови бъчви 225L',
+    category: 'Оборудване',
+    quantity: 45,
+    minStock: 40,
+    unit: 'бр.',
+    status: 'good',
+    location: 'Изба',
+    lastRestocked: '2023-09-01',
+    supplier: 'БарелМастър'
+  },
+  {
+    id: 6,
+    name: 'Дрожди Saccharomyces',
+    category: 'Ферментация',
+    quantity: 15,
+    minStock: 25,
+    unit: 'кг',
+    status: 'low',
+    location: 'Хладилник',
+    lastRestocked: '2024-01-05',
+    supplier: 'БиоФерм'
   }
 ]
 
-const categories = [
-  { id: 'all', label: 'Всички', icon: Package, color: 'gray' },
-  { id: 'chemicals', label: 'Препарати', icon: AlertTriangle, color: 'red' },
-  { id: 'fertilizers', label: 'Торове', icon: TrendingUp, color: 'green' },
-  { id: 'equipment', label: 'Оборудване', icon: Package, color: 'blue' },
-  { id: 'supplies', label: 'Консумативи', icon: ShoppingCart, color: 'purple' }
+const categoryData = [
+  { name: 'Опаковки', value: 35, color: '#3B82F6' },
+  { name: 'Етикети', value: 15, color: '#10B981' },
+  { name: 'Химикали', value: 20, color: '#F59E0B' },
+  { name: 'Оборудване', value: 20, color: '#8B5CF6' },
+  { name: 'Ферментация', value: 10, color: '#EF4444' }
 ]
 
-const recentOrders = [
+const usageHistory = [
+  { month: 'Авг', bottles: 12000, corks: 11500, labels: 11800 },
+  { month: 'Сеп', bottles: 15000, corks: 14800, labels: 15200 },
+  { month: 'Окт', bottles: 18000, corks: 17500, labels: 18500 },
+  { month: 'Ное', bottles: 22000, corks: 21800, labels: 22500 },
+  { month: 'Дек', bottles: 25000, corks: 24500, labels: 25200 },
+  { month: 'Ян', bottles: 20000, corks: 19800, labels: 20500 }
+]
+
+const recentTransactions = [
   {
-    id: 'ORD-001',
-    item: 'Сяра за пръскане',
+    id: 1,
+    type: 'in',
+    item: 'Бутилки 750ml',
+    quantity: 5000,
+    date: '2024-01-15',
+    user: 'Иван Петров'
+  },
+  {
+    id: 2,
+    type: 'out',
+    item: 'Корки натурални',
+    quantity: 3500,
+    date: '2024-01-14',
+    user: 'Мария Георгиева'
+  },
+  {
+    id: 3,
+    type: 'in',
+    item: 'Сяра за дезинфекция',
     quantity: 100,
-    unit: 'кг',
-    supplier: 'АгроХим ЕООД',
-    orderDate: '2024-01-15',
-    expectedDelivery: '2024-01-20',
-    status: 'pending',
-    total: 1250.00
+    date: '2024-01-20',
+    user: 'Георги Димитров'
   },
   {
-    id: 'ORD-002',
-    item: 'Защитни ръкавици',
-    quantity: 50,
-    unit: 'чифта',
-    supplier: 'Работно Облекло ООД',
-    orderDate: '2024-01-14',
-    expectedDelivery: '2024-01-18',
-    status: 'shipped',
-    total: 275.00
-  },
-  {
-    id: 'ORD-003',
-    item: 'Медни препарати',
-    quantity: 30,
-    unit: 'л',
-    supplier: 'АгроХим ЕООД',
-    orderDate: '2024-01-12',
-    expectedDelivery: '2024-01-16',
-    status: 'delivered',
-    total: 750.00
+    id: 4,
+    type: 'out',
+    item: 'Етикети Каберне',
+    quantity: 3000,
+    date: '2024-01-12',
+    user: 'Мария Георгиева'
   }
 ]
 
@@ -175,79 +135,20 @@ interface InventoryModuleProps {
 }
 
 export default function InventoryModule({ className = '' }: InventoryModuleProps) {
-  const { theme } = useTheme()
-  const [activeTab, setActiveTab] = useState<'inventory' | 'orders' | 'suppliers' | 'analytics'>('inventory')
-  const [selectedCategory, setSelectedCategory] = useState('all')
-  const [searchTerm, setSearchTerm] = useState('')
-  const [showAddItem, setShowAddItem] = useState(false)
+  const theme = 'dark'
+  const [activeTab, setActiveTab] = useState<'overview' | 'items' | 'analytics' | 'transactions'>('overview')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [filterCategory, setFilterCategory] = useState<string>('all')
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'critical': return 'text-red-500'
-      case 'low': return 'text-yellow-500'
-      case 'optimal': return 'text-green-500'
-      case 'overstocked': return 'text-blue-500'
-      default: return 'text-gray-500'
-    }
-  }
-
-  const getStatusBg = (status: string) => {
-    switch (status) {
-      case 'critical': return 'bg-red-100 dark:bg-red-900/20'
-      case 'low': return 'bg-yellow-100 dark:bg-yellow-900/20'
-      case 'optimal': return 'bg-green-100 dark:bg-green-900/20'
-      case 'overstocked': return 'bg-blue-100 dark:bg-blue-900/20'
-      default: return 'bg-gray-100 dark:bg-gray-900/20'
-    }
-  }
-
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'critical': return 'Критично ниво'
-      case 'low': return 'Ниско ниво'
-      case 'optimal': return 'Оптимално'
-      case 'overstocked': return 'Надвишен запас'
-      default: return status
-    }
-  }
-
-  const getOrderStatusColor = (status: string) => {
-    switch (status) {
-      case 'pending': return 'text-yellow-500'
-      case 'shipped': return 'text-blue-500'
-      case 'delivered': return 'text-green-500'
-      case 'cancelled': return 'text-red-500'
-      default: return 'text-gray-500'
-    }
-  }
-
-  const getOrderStatusLabel = (status: string) => {
-    switch (status) {
-      case 'pending': return 'Чакаща'
-      case 'shipped': return 'Изпратена'
-      case 'delivered': return 'Доставена'
-      case 'cancelled': return 'Отказана'
-      default: return status
-    }
-  }
+  const lowStockItems = inventoryItems.filter(item => item.status === 'low' || item.status === 'critical').length
+  const totalItems = inventoryItems.length
+  const criticalItems = inventoryItems.filter(item => item.status === 'critical').length
 
   const filteredItems = inventoryItems.filter(item => {
-    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory
-    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         item.id.toLowerCase().includes(searchTerm.toLowerCase())
-    return matchesCategory && matchesSearch
+    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesCategory = filterCategory === 'all' || item.category === filterCategory
+    return matchesSearch && matchesCategory
   })
-
-  const getInventoryStats = () => {
-    const critical = inventoryItems.filter(i => i.status === 'critical').length
-    const low = inventoryItems.filter(i => i.status === 'low').length
-    const optimal = inventoryItems.filter(i => i.status === 'optimal').length
-    const totalValue = inventoryItems.reduce((sum, item) => sum + (item.quantity * item.price), 0)
-    
-    return { critical, low, optimal, total: inventoryItems.length, totalValue }
-  }
-
-  const stats = getInventoryStats()
 
   return (
     <div className={`${className} ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} rounded-lg border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
@@ -256,71 +157,38 @@ export default function InventoryModule({ className = '' }: InventoryModuleProps
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             <Package className={`w-5 h-5 mr-2 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} />
-            <h3 className="text-lg font-semibold">Модул за инвентар</h3>
+            <h3 className="text-lg font-semibold">Инвентар и складово стопанство</h3>
           </div>
-          <button
-            onClick={() => setShowAddItem(true)}
-            className={`px-4 py-2 rounded-lg flex items-center space-x-2 text-sm transition-colors ${
-              theme === 'dark' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-500 hover:bg-blue-600 text-white'
-            }`}
-          >
-            <Plus className="w-4 h-4" />
-            <span>Добави артикул</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Stats Overview */}
-      <div className={`p-4 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <div className="text-center">
-            <div className={`text-2xl font-bold ${theme === 'dark' ? 'text-red-400' : 'text-red-600'}`}>
-              {stats.critical}
+          <div className="flex items-center space-x-4">
+            <div className="text-sm">
+              <span className="text-gray-500">Общо артикули: </span>
+              <span className="font-bold text-blue-500">{totalItems}</span>
             </div>
-            <div className="text-sm text-gray-500">Критични</div>
-          </div>
-          <div className="text-center">
-            <div className={`text-2xl font-bold ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'}`}>
-              {stats.low}
-            </div>
-            <div className="text-sm text-gray-500">Ниски</div>
-          </div>
-          <div className="text-center">
-            <div className={`text-2xl font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
-              {stats.optimal}
-            </div>
-            <div className="text-sm text-gray-500">Оптимални</div>
-          </div>
-          <div className="text-center">
-            <div className={`text-2xl font-bold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              {stats.total}
-            </div>
-            <div className="text-sm text-gray-500">Общо артикули</div>
-          </div>
-          <div className="text-center">
-            <div className={`text-2xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
-              {stats.totalValue.toFixed(0)}лв
-            </div>
-            <div className="text-sm text-gray-500">Обща стойност</div>
+            {criticalItems > 0 && (
+              <div className="flex items-center space-x-2 text-red-500">
+                <AlertTriangle className="w-4 h-4" />
+                <span className="text-sm">{criticalItems} критични</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
       {/* Tab Navigation */}
       <div className={`p-4 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-        <div className="flex space-x-2">
+        <div className="flex space-x-2 overflow-x-auto">
           {[
-            { id: 'inventory', label: 'Инвентар', icon: Package },
-            { id: 'orders', label: 'Поръчки', icon: ShoppingCart },
-            { id: 'suppliers', label: 'Доставчици', icon: Truck },
-            { id: 'analytics', label: 'Анализи', icon: BarChart3 }
+            { id: 'overview', label: 'Преглед', icon: BarChart3 },
+            { id: 'items', label: 'Артикули', icon: Package },
+            { id: 'analytics', label: 'Аналитика', icon: TrendingDown },
+            { id: 'transactions', label: 'Движения', icon: Calendar }
           ].map((tab) => {
             const Icon = tab.icon
             return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`px-4 py-2 rounded-lg flex items-center space-x-2 text-sm transition-colors ${
+                className={`px-4 py-2 rounded-lg flex items-center space-x-2 text-sm transition-colors whitespace-nowrap ${
                   activeTab === tab.id
                     ? theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white'
                     : theme === 'dark' ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -334,207 +202,272 @@ export default function InventoryModule({ className = '' }: InventoryModuleProps
         </div>
       </div>
 
-      {/* Category Filters */}
-      {activeTab === 'inventory' && (
-        <div className={`p-4 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-          <div className="flex flex-wrap gap-4 items-center">
-            <div className="flex items-center space-x-2">
-              <Search className="w-4 h-4 text-gray-500" />
-              <input
-                type="text"
-                placeholder="Търсене на артикули..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className={`px-3 py-1 rounded border text-sm ${
+      {/* Content */}
+      <div className="p-4">
+        {activeTab === 'overview' && (
+          <div className="space-y-6">
+            {/* Key Metrics */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-gradient-to-br from-blue-600 to-blue-700' : 'bg-gradient-to-br from-blue-500 to-blue-600'} text-white`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm opacity-90">Общо артикули</span>
+                  <Package className="w-5 h-5" />
+                </div>
+                <div className="text-3xl font-bold mb-1">{totalItems}</div>
+                <div className="text-sm opacity-90">В 4 категории</div>
+              </div>
+
+              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-gradient-to-br from-green-600 to-green-700' : 'bg-gradient-to-br from-green-500 to-green-600'} text-white`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm opacity-90">В норма</span>
+                  <CheckCircle className="w-5 h-5" />
+                </div>
+                <div className="text-3xl font-bold mb-1">{totalItems - lowStockItems}</div>
+                <div className="text-sm opacity-90">Достатъчни запаси</div>
+              </div>
+
+              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-gradient-to-br from-yellow-600 to-yellow-700' : 'bg-gradient-to-br from-yellow-500 to-yellow-600'} text-white`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm opacity-90">Ниски запаси</span>
+                  <TrendingDown className="w-5 h-5" />
+                </div>
+                <div className="text-3xl font-bold mb-1">{lowStockItems - criticalItems}</div>
+                <div className="text-sm opacity-90">Нужда от поръчка</div>
+              </div>
+
+              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-gradient-to-br from-red-600 to-red-700' : 'bg-gradient-to-br from-red-500 to-red-600'} text-white`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm opacity-90">Критични</span>
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div className="text-3xl font-bold mb-1">{criticalItems}</div>
+                <div className="text-sm opacity-90">Спешна поръчка</div>
+              </div>
+            </div>
+
+            {/* Category Distribution */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
+                <h4 className="font-semibold mb-4">Разпределение по категории</h4>
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={categoryData}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="value"
+                      >
+                        {categoryData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
+                <h4 className="font-semibold mb-4">Критични артикули</h4>
+                <div className="space-y-3">
+                  {inventoryItems
+                    .filter(item => item.status === 'critical' || item.status === 'low')
+                    .map((item) => (
+                      <div 
+                        key={item.id}
+                        className={`p-3 rounded-lg border ${theme === 'dark' ? 'border-slate-600 bg-slate-600' : 'border-gray-200 bg-white'}`}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-semibold">{item.name}</span>
+                          <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                            item.status === 'critical' ? 'bg-red-500/20 text-red-500' : 'bg-yellow-500/20 text-yellow-500'
+                          }`}>
+                            {item.status === 'critical' ? 'Критично' : 'Ниско'}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-gray-500">Наличност: {item.quantity} {item.unit}</span>
+                          <span className="text-gray-500">Мин: {item.minStock} {item.unit}</span>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'items' && (
+          <div className="space-y-4">
+            {/* Search and Filter */}
+            <div className="flex items-center space-x-4">
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Търси артикул..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className={`w-full pl-10 pr-4 py-2 rounded-lg border ${
+                    theme === 'dark' 
+                      ? 'bg-slate-700 border-slate-600 text-white' 
+                      : 'bg-white border-gray-300 text-gray-900'
+                  }`}
+                />
+              </div>
+              <select
+                value={filterCategory}
+                onChange={(e) => setFilterCategory(e.target.value)}
+                className={`px-4 py-2 rounded-lg border ${
                   theme === 'dark' 
                     ? 'bg-slate-700 border-slate-600 text-white' 
                     : 'bg-white border-gray-300 text-gray-900'
                 }`}
-              />
-            </div>
-            
-            <div className="flex space-x-2">
-              {categories.map(cat => {
-                const Icon = cat.icon
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={`px-3 py-1 rounded-lg flex items-center space-x-1 text-sm transition-colors ${
-                      selectedCategory === cat.id
-                        ? theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white'
-                        : theme === 'dark' ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    <Icon className="w-3 h-3" />
-                    <span>{cat.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Content */}
-      <div className="p-4">
-        {activeTab === 'inventory' && (
-          <div className="space-y-3">
-            {filteredItems.map((item) => (
-              <div 
-                key={item.id} 
-                className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}
               >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-3 mb-2">
-                      <h4 className="font-semibold">{item.name}</h4>
-                      <span className="text-xs text-gray-500">{item.id}</span>
-                      <span className={`px-2 py-1 rounded-full text-xs ${getStatusBg(item.status)}`}>
-                        <span className={getStatusColor(item.status)}>
-                          {getStatusLabel(item.status)}
-                        </span>
-                      </span>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-3">
-                      <div>
-                        <span className="text-gray-500">Количество: </span>
-                        <span className="font-medium">{item.quantity} {item.unit}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Мин/Макс: </span>
-                        <span className="font-medium">{item.minStock}/{item.maxStock} {item.unit}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Цена: </span>
-                        <span className="font-medium">{item.price.toFixed(2)}лв/{item.unit}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Стойност: </span>
-                        <span className="font-medium">{(item.quantity * item.price).toFixed(2)}лв</span>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
-                      <div>
-                        <span className="text-gray-500">Доставчик: </span>
-                        <span>{item.supplier}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Локация: </span>
-                        <span>{item.location}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Последно зареждане: </span>
-                        <span>{new Date(item.lastRestocked).toLocaleDateString('bg-BG')}</span>
-                      </div>
-                    </div>
-
-                    {item.expiryDate && (
-                      <div className={`mt-2 text-sm ${
-                        new Date(item.expiryDate) < new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
-                          ? 'text-red-500'
-                          : 'text-gray-500'
-                      }`}>
-                        <AlertTriangle className="w-3 h-3 inline mr-1" />
-                        Годен до: {new Date(item.expiryDate).toLocaleDateString('bg-BG')}
-                      </div>
-                    )}
-
-                    {/* Stock Level Bar */}
-                    <div className="mt-3">
-                      <div className="flex justify-between text-xs mb-1">
-                        <span>Ниво на запаса</span>
-                        <span>{Math.round((item.quantity / item.maxStock) * 100)}%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
-                        <div 
-                          className={`h-2 rounded-full transition-all ${
-                            item.status === 'critical' ? 'bg-red-500' :
-                            item.status === 'low' ? 'bg-yellow-500' :
-                            'bg-green-500'
-                          }`}
-                          style={{ width: `${Math.min((item.quantity / item.maxStock) * 100, 100)}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {activeTab === 'orders' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center mb-4">
-              <h4 className="font-semibold">Последни поръчки</h4>
-              <button className={`px-4 py-2 rounded-lg text-sm ${
-                theme === 'dark' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-500 hover:bg-blue-600 text-white'
-              }`}>
-                Нова поръчка
-              </button>
+                <option value="all">Всички категории</option>
+                <option value="Опаковки">Опаковки</option>
+                <option value="Етикети">Етикети</option>
+                <option value="Химикали">Химикали</option>
+                <option value="Оборудване">Оборудване</option>
+                <option value="Ферментация">Ферментация</option>
+              </select>
             </div>
 
-            {recentOrders.map((order) => (
-              <div key={order.id} className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-3 mb-2">
-                      <h4 className="font-semibold">{order.item}</h4>
-                      <span className="text-xs text-gray-500">{order.id}</span>
-                      <span className={`text-sm font-medium ${getOrderStatusColor(order.status)}`}>
-                        {getOrderStatusLabel(order.status)}
-                      </span>
+            {/* Items List */}
+            <div className="space-y-3">
+              {filteredItems.map((item) => (
+                <div 
+                  key={item.id}
+                  className={`p-4 rounded-lg border ${theme === 'dark' ? 'border-slate-600 bg-slate-700' : 'border-gray-200 bg-white'}`}
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-3 mb-2">
+                        <h5 className="font-semibold text-lg">{item.name}</h5>
+                        <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                          item.status === 'good' ? 'bg-green-500/20 text-green-500' :
+                          item.status === 'low' ? 'bg-yellow-500/20 text-yellow-500' :
+                          'bg-red-500/20 text-red-500'
+                        }`}>
+                          {item.status === 'good' ? 'В норма' : item.status === 'low' ? 'Ниско' : 'Критично'}
+                        </span>
+                        <span className="text-sm text-gray-500">{item.category}</span>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <span className="text-gray-500">Наличност:</span>
+                          <span className="ml-2 font-semibold">{item.quantity} {item.unit}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Минимум:</span>
+                          <span className="ml-2 font-semibold">{item.minStock} {item.unit}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Локация:</span>
+                          <span className="ml-2 font-semibold">{item.location}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Доставчик:</span>
+                          <span className="ml-2 font-semibold">{item.supplier}</span>
+                        </div>
+                      </div>
                     </div>
-                    
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                      <div>
-                        <span className="text-gray-500">Количество: </span>
-                        <span className="font-medium">{order.quantity} {order.unit}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Доставчик: </span>
-                        <span>{order.supplier}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Дата на поръчка: </span>
-                        <span>{new Date(order.orderDate).toLocaleDateString('bg-BG')}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Очаквана доставка: </span>
-                        <span>{new Date(order.expectedDelivery).toLocaleDateString('bg-BG')}</span>
-                      </div>
+                    <div className="flex space-x-2">
+                      <button className={`p-2 rounded ${theme === 'dark' ? 'bg-green-600 hover:bg-green-700' : 'bg-green-500 hover:bg-green-600'} text-white`}>
+                        <Plus className="w-4 h-4" />
+                      </button>
+                      <button className={`p-2 rounded ${theme === 'dark' ? 'bg-red-600 hover:bg-red-700' : 'bg-red-500 hover:bg-red-600'} text-white`}>
+                        <Minus className="w-4 h-4" />
+                      </button>
                     </div>
-
-                    <div className="mt-2 text-sm">
-                      <span className="text-gray-500">Обща стойност: </span>
-                      <span className="font-semibold text-lg">{order.total.toFixed(2)}лв</span>
+                  </div>
+                  
+                  {/* Progress Bar */}
+                  <div className="mt-3">
+                    <div className={`h-2 rounded-full ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-200'}`}>
+                      <div 
+                        className={`h-full rounded-full ${
+                          item.status === 'good' ? 'bg-green-500' :
+                          item.status === 'low' ? 'bg-yellow-500' :
+                          'bg-red-500'
+                        }`}
+                        style={{ width: `${(item.quantity / item.minStock) * 100}%` }}
+                      ></div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {activeTab === 'suppliers' && (
-          <div className="space-y-4">
-            <div className="text-center py-8">
-              <Truck className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Управление на доставчици</h3>
-              <p className="text-gray-500">Тук ще се показват всички доставчици и техните контакти</p>
+              ))}
             </div>
           </div>
         )}
 
         {activeTab === 'analytics' && (
+          <div className="space-y-6">
+            <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
+              <h4 className="font-semibold mb-4">История на потреблението</h4>
+              <div className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={usageHistory}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={theme === 'dark' ? '#374151' : '#e5e7eb'} />
+                    <XAxis dataKey="month" stroke={theme === 'dark' ? '#9CA3AF' : '#6B7280'} />
+                    <YAxis stroke={theme === 'dark' ? '#9CA3AF' : '#6B7280'} />
+                    <Tooltip 
+                      contentStyle={{
+                        backgroundColor: theme === 'dark' ? '#374151' : '#ffffff',
+                        border: theme === 'dark' ? '1px solid #4B5563' : '1px solid #e5e7eb',
+                        borderRadius: '8px'
+                      }}
+                    />
+                    <Legend />
+                    <Line type="monotone" dataKey="bottles" stroke="#3B82F6" strokeWidth={2} name="Бутилки" />
+                    <Line type="monotone" dataKey="corks" stroke="#10B981" strokeWidth={2} name="Корки" />
+                    <Line type="monotone" dataKey="labels" stroke="#F59E0B" strokeWidth={2} name="Етикети" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'transactions' && (
           <div className="space-y-4">
-            <div className="text-center py-8">
-              <BarChart3 className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Анализи и отчети</h3>
-              <p className="text-gray-500">Тук ще се показват графики за разход, тенденции и прогнози</p>
+            <h4 className="font-semibold">Последни движения</h4>
+            <div className="space-y-3">
+              {recentTransactions.map((transaction) => (
+                <div 
+                  key={transaction.id}
+                  className={`p-4 rounded-lg border ${theme === 'dark' ? 'border-slate-600 bg-slate-700' : 'border-gray-200 bg-white'}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-4">
+                      <div className={`p-2 rounded-lg ${
+                        transaction.type === 'in' 
+                          ? 'bg-green-500/20 text-green-500' 
+                          : 'bg-red-500/20 text-red-500'
+                      }`}>
+                        {transaction.type === 'in' ? <Plus className="w-5 h-5" /> : <Minus className="w-5 h-5" />}
+                      </div>
+                      <div>
+                        <h5 className="font-semibold">{transaction.item}</h5>
+                        <p className="text-sm text-gray-500">
+                          {transaction.type === 'in' ? 'Постъпване' : 'Изписване'} • {transaction.user}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-bold text-lg">
+                        {transaction.type === 'in' ? '+' : '-'}{transaction.quantity}
+                      </div>
+                      <div className="text-sm text-gray-500">{transaction.date}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
