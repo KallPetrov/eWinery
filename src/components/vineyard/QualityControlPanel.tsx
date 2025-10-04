@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { useTheme } from '../../contexts/ThemeContext'
 import { FlaskConical, TrendingUp, Calendar, Filter, Download, AlertCircle, CheckCircle, Clock } from 'lucide-react'
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, RadialBarChart, RadialBar } from 'recharts'
 
@@ -88,17 +87,9 @@ interface QualityControlPanelProps {
 }
 
 export default function QualityControlPanel({ className = '' }: QualityControlPanelProps) {
-  // Safely use theme with fallback
-  let theme = 'dark'
-  try {
-    const themeContext = useTheme()
-    theme = themeContext.theme
-  } catch (error) {
-    // Fallback to dark theme if no ThemeProvider
-    theme = 'dark'
-  }
-
-  const { theme } = useTheme()
+  // Use dark theme as default fallback
+  const theme = 'dark'
+  
   const [activeTab, setActiveTab] = useState<'overview' | 'trends' | 'parcels' | 'recommendations'>('overview')
   const [selectedParcel, setSelectedParcel] = useState<number | null>(null)
   const [dateFilter, setDateFilter] = useState('last-month')

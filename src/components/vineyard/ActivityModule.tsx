@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { useTheme } from '../../contexts/ThemeContext'
 import { CheckSquare, Plus, Calendar, Clock, User, MapPin, Filter, Search, MoreVertical } from 'lucide-react'
 
 // Mock data за активности
@@ -102,17 +101,9 @@ interface ActivityModuleProps {
 }
 
 export default function ActivityModule({ className = '' }: ActivityModuleProps) {
-  // Safely use theme with fallback
-  let theme = 'dark'
-  try {
-    const themeContext = useTheme()
-    theme = themeContext.theme
-  } catch (error) {
-    // Fallback to dark theme if no ThemeProvider
-    theme = 'dark'
-  }
-
-  const { theme } = useTheme()
+  // Use dark theme as default fallback
+  const theme = 'dark'
+  
   const [activeTab, setActiveTab] = useState<'tasks' | 'calendar' | 'team' | 'reports'>('tasks')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedStatus, setSelectedStatus] = useState('all')
