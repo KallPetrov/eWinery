@@ -90,10 +90,7 @@ interface QualityControlPanelProps {
 }
 
 export default function QualityControlPanel({ className = '' }: QualityControlPanelProps) {
-  const { theme } = useTheme()
-  const { show } = useToast()
-  const location = useLocation()
-  const [activeTab, setActiveTab] = useState<'overview' | 'trends' | 'parcels' | 'recommendations'>('overview')
+seState<'overview' | 'trends' | 'parcels' | 'recommendations'>('overview')
   const [selectedParcel, setSelectedParcel] = useState<number | null>(null)
   const [dateFilter, setDateFilter] = useState('last-month')
   const [qualityData, setQualityData] = useState(initialQualityData)
