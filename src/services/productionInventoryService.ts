@@ -23,15 +23,12 @@ type InventoryItem = {
 class ProductionInventoryService {
   // Get raw materials needed for a production batch
   static getRequiredMaterials(batch: Batch): Record<string, number> {
-    // This is a simplified example - adjust based on actual requirements
     const materials: Record<string, number> = {};
     
-    // Example: 1.3 kg of grapes per liter of wine
     if (batch.stage === 'crush') {
-      materials['grapes'] = Math.round(batch.volumeL * 1.3 * 100) / 100; // kg
+      materials['grapes'] = Math.round(batch.volumeL * 1.3 * 100) / 100;
     }
     
-    // Add more materials based on production stage
     return materials;
   }
 
@@ -55,10 +52,13 @@ class ProductionInventoryService {
     const requiredMaterials = this.getRequiredMaterials(batch);
     
     if (!this.checkInventoryAvailability(requiredMaterials, inventory)) {
-      throw new Error('Недостатъчни наличности за започване на производство');
+      toastService.show({
+        type: 'error',
+        message: 'Недостатъчни наличности за започване на производство'
+      });
+      return inventory;
     }
 
-    // Deduct used materials
     const updatedInventory = [...inventory];
     for (const [material, usedQty] of Object.entries(requiredMaterials)) {
       const itemIndex = updatedInventory.findIndex(i => 
@@ -73,9 +73,8 @@ class ProductionInventoryService {
       }
     }
 
-    // Add finished product to inventory when bottling is complete
     if (batch.stage === 'bottling') {
-      const bottlesQty = Math.floor(batch.volumeL / 0.75); // Assuming 0.75L bottles
+      const bottlesQty = Math.floor(batch.volumeL / 0.75);
       const newItem: InventoryItem = {
         id: Math.max(0, ...updatedInventory.map(i => i.id)) + 1,
         sku: `WINE-${batch.code}`,

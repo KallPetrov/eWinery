@@ -23,6 +23,8 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Layers, Thermometer, Droplets, Wind, Eye, Map } from "lucide-react";
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { ToastProvider } from '@/contexts/ToastContext';
 
 // Mock data for vineyard parcels
 const mockVineyardParcels = {
@@ -141,7 +143,7 @@ interface VineyardMapProps {
   onParcelSelect?: (parcel: any) => void;
 }
 
-const VineyardMap: React.FC<VineyardMapProps> = ({
+const VineyardMapContent: React.FC<VineyardMapProps> = ({
   center = [42.6914, 23.3353], // Default center coordinates
   zoom = 14,
   height = "500px",
@@ -463,4 +465,12 @@ const VineyardMap: React.FC<VineyardMapProps> = ({
   );
 };
 
-export default VineyardMap;
+export default function VineyardMap() {
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <VineyardMapContent />
+      </ToastProvider>
+    </ThemeProvider>
+  );
+}

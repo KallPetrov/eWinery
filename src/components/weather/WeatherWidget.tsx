@@ -25,7 +25,7 @@ interface WeatherWidgetProps {
   className?: string;
 }
 
-const API_KEY = 'YOUR_OPENWEATHER_API_KEY'; // Replace with your OpenWeather API key
+const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY || 'demo'; // Use env variable
 const UNITS = 'metric';
 const LANG = 'bg';
 

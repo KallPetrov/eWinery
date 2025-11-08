@@ -13,6 +13,10 @@ import StaffModule from './StaffModule';
 import FinanceModule from './FinanceModule';
 import IoTModule from './IoTModule';
 import QualityLabModule from './QualityLabModule';
+import WarehouseModule from './WarehouseModule';
+import SalesModule from './SalesModule';
+import ForecastModule from './ForecastModule';
+import ReportsModule from './ReportsModule';
 import { 
   Map, 
   Cloud, 
@@ -25,7 +29,11 @@ import {
   Users,
   DollarSign,
   Cpu,
-  Microscope
+  Microscope,
+  Warehouse,
+  ShoppingCart,
+  Brain,
+  FileText
 } from 'lucide-react';
 
 export default function ModularDashboard() {
@@ -44,7 +52,7 @@ export default function ModularDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid grid-cols-6 lg:grid-cols-12 gap-2 bg-slate-800/50 p-2">
+          <TabsList className="grid grid-cols-8 lg:grid-cols-16 gap-2 bg-slate-800/50 p-2">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4" />
               <span className="hidden sm:inline">Преглед</span>
@@ -85,6 +93,14 @@ export default function ModularDashboard() {
               <DollarSign className="w-4 h-4" />
               <span className="hidden sm:inline">Финанси</span>
             </TabsTrigger>
+            <TabsTrigger value="warehouse" className="flex items-center gap-2">
+              <Warehouse className="w-4 h-4" />
+              <span className="hidden sm:inline">Склад</span>
+            </TabsTrigger>
+            <TabsTrigger value="sales" className="flex items-center gap-2">
+              <ShoppingCart className="w-4 h-4" />
+              <span className="hidden sm:inline">Продажби</span>
+            </TabsTrigger>
             <TabsTrigger value="iot" className="flex items-center gap-2">
               <Cpu className="w-4 h-4" />
               <span className="hidden sm:inline">IoT</span>
@@ -92,6 +108,14 @@ export default function ModularDashboard() {
             <TabsTrigger value="lab" className="flex items-center gap-2">
               <Microscope className="w-4 h-4" />
               <span className="hidden sm:inline">Лаборатория</span>
+            </TabsTrigger>
+            <TabsTrigger value="forecast" className="flex items-center gap-2">
+              <Brain className="w-4 h-4" />
+              <span className="hidden sm:inline">Прогнози</span>
+            </TabsTrigger>
+            <TabsTrigger value="reports" className="flex items-center gap-2">
+              <FileText className="w-4 h-4" />
+              <span className="hidden sm:inline">Отчети</span>
             </TabsTrigger>
           </TabsList>
 
@@ -139,12 +163,28 @@ export default function ModularDashboard() {
             <FinanceModule />
           </TabsContent>
 
+          <TabsContent value="warehouse">
+            <WarehouseModule />
+          </TabsContent>
+
+          <TabsContent value="sales">
+            <SalesModule />
+          </TabsContent>
+
           <TabsContent value="iot">
             <IoTModule />
           </TabsContent>
 
           <TabsContent value="lab">
             <QualityLabModule />
+          </TabsContent>
+
+          <TabsContent value="forecast">
+            <ForecastModule />
+          </TabsContent>
+
+          <TabsContent value="reports">
+            <ReportsModule />
           </TabsContent>
         </Tabs>
       </div>

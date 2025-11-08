@@ -1,5 +1,4 @@
-import React, { useState } from 'react'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useToast } from '../../contexts/ToastContext'
 import { CheckSquare, Plus, Calendar, Clock, User, MapPin, Filter, Search, MoreVertical } from 'lucide-react'
@@ -122,9 +121,6 @@ interface ActivityModuleProps {
 }
 
 export default function ActivityModule({ className = '' }: ActivityModuleProps) {
-  // Use dark theme as default fallback
-  const theme = 'dark'
-  
   const { theme } = useTheme()
   const { show } = useToast()
   const [activeTab, setActiveTab] = useState<'tasks' | 'calendar' | 'team' | 'reports'>('tasks')

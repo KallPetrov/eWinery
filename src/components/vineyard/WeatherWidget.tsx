@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { Cloud, Sun, CloudRain, Wind, Droplets, Thermometer, Eye, AlertTriangle, TrendingUp, Calendar } from 'lucide-react'
 import { useTheme } from '../../contexts/ThemeContext'
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { ToastProvider } from '@/contexts/ToastContext';
 
 // Mock weather data
 const currentWeather = {
@@ -61,7 +63,7 @@ interface WeatherWidgetProps {
   className?: string
 }
 
-export default function WeatherWidget({ className = '' }: WeatherWidgetProps) {
+function WeatherWidgetContent({ className = '' }: WeatherWidgetProps) {
   const { theme } = useTheme()
   
   const [activeTab, setActiveTab] = useState<'current' | 'forecast' | 'alerts' | 'history'>('current')
@@ -260,4 +262,14 @@ export default function WeatherWidget({ className = '' }: WeatherWidgetProps) {
       </div>
     </div>
   )
+}
+
+export default function WeatherWidget() {
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <WeatherWidgetContent />
+      </ToastProvider>
+    </ThemeProvider>
+  );
 }

@@ -18,6 +18,8 @@ import VineyardMap from "./vineyard/VineyardMap";
 import AnalyticsPanel from "./vineyard/AnalyticsPanel";
 import WeatherWidget from "./vineyard/WeatherWidget";
 import QualityControlPanel from "./vineyard/QualityControlPanel";
+import { ThemeProvider } from '@/contexts/ThemeContext'
+import { ToastProvider } from '@/contexts/ToastContext'
 
 const Home = () => {
   const [isDarkTheme, setIsDarkTheme] = useState(true);
@@ -180,4 +182,12 @@ const Home = () => {
   );
 };
 
-export default Home;
+export default function Home() {
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <Home />
+      </ToastProvider>
+    </ThemeProvider>
+  )
+}

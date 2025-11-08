@@ -1,5 +1,19 @@
-import React, { useState } from 'react'
-import { Wine, Thermometer, Droplets, Clock, Package, BarChart3, AlertTriangle, CheckCircle, Settings, Calendar, Beaker, Truck } from 'lucide-react'
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import ExportButton from '@/components/common/ExportButton';
+import { 
+  Wine, 
+  Thermometer, 
+  Droplets, 
+  Clock, 
+  TrendingUp,
+  AlertCircle,
+  CheckCircle,
+  Package
+} from 'lucide-react';
 
 // Mock data for production
 const productionBatches = [
@@ -148,19 +162,20 @@ export default function ProductionModule({ className = '' }: ProductionModulePro
   }
 
   return (
-    <div className={`${className} ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} rounded-lg border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
+    <div className={`space-y-6 ${className}`}>
       {/* Header */}
-      <div className={`p-4 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            <Wine className={`w-5 h-5 mr-2 ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`} />
-            <h3 className="text-lg font-semibold">Производствен модул</h3>
-          </div>
-          <div className="flex items-center space-x-2">
-            <div className="text-sm text-gray-500">Сезон 2024</div>
-            <Settings className="w-4 h-4 text-gray-400 cursor-pointer hover:text-gray-300" />
-          </div>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Производствен модул</h2>
+          <p className="text-gray-600 dark:text-gray-400 mt-1">
+            Управление на производствени процеси
+          </p>
         </div>
+        <ExportButton 
+          data={batches}
+          filename="production-report"
+          variant="outline"
+        />
       </div>
 
       {/* Tab Navigation */}
@@ -260,7 +275,7 @@ export default function ProductionModule({ className = '' }: ProductionModulePro
                     
                     <div className="grid grid-cols-3 gap-4 text-sm mb-3">
                       <div>
-                        <span className="text-gray-500">Температура: </span>
+                        <span className="text-gray-500">Температур��: </span>
                         <span className="font-medium">{batch.temperature}°C</span>
                       </div>
                       <div>
@@ -496,5 +511,5 @@ export default function ProductionModule({ className = '' }: ProductionModulePro
         )}
       </div>
     </div>
-  )
+  );
 }

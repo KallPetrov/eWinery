@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useToast } from '../../contexts/ToastContext'
+import { ThemeProvider } from '@/contexts/ThemeContext'
+import { ToastProvider } from '@/contexts/ToastContext'
 import { FlaskConical, TrendingUp, Calendar, Filter, Download, AlertCircle, CheckCircle, Clock } from 'lucide-react'
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, RadialBarChart, RadialBar } from 'recharts'
 import { useLocation } from 'react-router-dom'
@@ -70,7 +72,7 @@ const recommendations = [
   {
     id: 2,
     type: 'info',
-    title: 'Оптимално време за бране',
+    title: '��птимално време за бране',
     description: 'Парцел А1 достигна идеална зрелост',
     priority: 'medium',
     action: 'Планирайте бране в следващите 5-7 дни'
@@ -89,8 +91,10 @@ interface QualityControlPanelProps {
   className?: string
 }
 
-export default function QualityControlPanel({ className = '' }: QualityControlPanelProps) {
-seState<'overview' | 'trends' | 'parcels' | 'recommendations'>('overview')
+function QualityControlPanelContent({ className = '' }: QualityControlPanelProps) {
+  const { theme } = useTheme()
+  const { show } = useToast()
+  const [activeTab, setActiveTab] = useState<'overview' | 'trends' | 'parcels' | 'recommendations'>('overview')
   const [selectedParcel, setSelectedParcel] = useState<number | null>(null)
   const [dateFilter, setDateFilter] = useState('last-month')
   const [qualityData, setQualityData] = useState(initialQualityData)
@@ -464,4 +468,14 @@ seState<'overview' | 'trends' | 'parcels' | 'recommendations'>('overview')
       )}
     </div>
   )
+}
+
+export default function QualityControlPanel() {
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <QualityControlPanelContent />
+      </ToastProvider>
+    </ThemeProvider>
+  );
 }
